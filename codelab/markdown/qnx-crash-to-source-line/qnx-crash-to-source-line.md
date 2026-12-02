@@ -51,10 +51,11 @@ python3 -m venv .venv
 source .venv/bin/activate
 source ~/qnx800/qnxsdp-env.sh
 export QVM_IMG=/path/to/quickstart/output
-make -s OUT="$PWD/build/lab" "$PWD/build/lab/crashd" "$PWD/build/lab/null_write"
+lab=/tmp/crashdesk-lab
+make -s OUT="$lab" "$lab/crashd" "$lab/null_write"
 ```
 
-`null_write` writes through a null pointer in a function called `null_store`, on line 5 of `samples/crashers/null_write.c`.
+The build goes to `/tmp/crashdesk-lab`, outside the checkout. `null_write` writes through a null pointer in a function called `null_store`, on line 5 of `samples/crashers/null_write.c`.
 
 ---
 ## Start the server
@@ -63,7 +64,7 @@ Duration: 2:00
 Give the server the debug data and the source. `symbols push` indexes each binary under its build ID.
 
 ```bash
-crashdesk symbols push build/lab
+crashdesk symbols push "$lab"
 mkdir -p symbols/sources
 cp samples/crashers/null_write.c symbols/sources/
 ```
@@ -71,7 +72,7 @@ cp samples/crashers/null_write.c symbols/sources/
 Start the server in the background. It listens on `127.0.0.1:8000`. The guest reaches it at `10.0.2.2:8000`.
 
 ```bash
-crashdesk serve >build/lab/server.log 2>&1 &
+crashdesk serve >"$lab/server.log" 2>&1 &
 server=$!
 ```
 
@@ -83,7 +84,7 @@ Start a fresh QNX machine called `lab-1` and copy the files to it.
 
 ```bash
 tools/qvm up lab-1
-tools/qvm put lab-1 build/lab/crashd build/lab/null_write /tmp
+tools/qvm put lab-1 "$lab/crashd" "$lab/null_write" /tmp
 ```
 
 Start `crashd`. `--allow` names the only program it collects. `--queue` is the folder that keeps reports until the server confirms them.
