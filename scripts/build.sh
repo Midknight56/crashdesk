@@ -1,6 +1,9 @@
-#!/bin/bash
-# Builds the QNX parts (qcc) and the host test parts. Needs: source ~/qnx800/qnxsdp-env.sh
-set -e
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+set -eo pipefail
 cd "$(dirname "$0")/.."
-[ -n "${QNX_TARGET:-}" ] || { echo "run: source ~/qnx800/qnxsdp-env.sh"; exit 1; }
-echo "nothing to build yet"
+if [[ -z ${QNX_TARGET:-} ]]; then
+    source ~/qnx800/qnxsdp-env.sh >/dev/null
+fi
+make all "$@"
+make -C tests/host test

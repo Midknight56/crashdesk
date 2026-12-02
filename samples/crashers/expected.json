@@ -1,0 +1,65 @@
+[
+  {
+    "name": "null_write",
+    "function": "null_store",
+    "file": "null_write.c",
+    "line": 5,
+    "statement": "*address = 42;"
+  },
+  {
+    "name": "stack_overflow",
+    "function": "exhaust_stack",
+    "file": "stack_overflow.c",
+    "line": 3,
+    "statement": "{"
+  },
+  {
+    "name": "abort_call",
+    "function": "stop_request",
+    "file": "abort_call.c",
+    "line": 5,
+    "statement": "abort();"
+  },
+  {
+    "name": "bad_free",
+    "function": "release_invalid",
+    "file": "bad_free.c",
+    "line": 7,
+    "statement": "free(address);"
+  },
+  {
+    "name": "divide_zero",
+    "function": "divide_sample",
+    "file": "divide_zero.c",
+    "line": 8,
+    "statement": "quotient = numerator / denominator;"
+  },
+  {
+    "name": "second_thread",
+    "function": "worker_store",
+    "file": "second_thread.c",
+    "line": 8,
+    "statement": "*address = 2;"
+  },
+  {
+    "name": "shared_library",
+    "function": "library_store",
+    "file": "fixture_library.c",
+    "line": 5,
+    "statement": "*address = 3;"
+  },
+  {
+    "name": "cpp_throw",
+    "function": "throw_sample",
+    "file": "cpp_throw.cpp",
+    "line": 4,
+    "statement": "throw 7;"
+  },
+  {
+    "name": "kill_signal",
+    "function": "send_quit",
+    "file": "kill_signal.c",
+    "line": 7,
+    "statement": "kill(getpid(), SIGQUIT);"
+  }
+]
