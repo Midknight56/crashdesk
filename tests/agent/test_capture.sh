@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
+QVM=${QVM:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools/qvm}
 set -eo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${QNX_TARGET:-} ]]; then
@@ -14,7 +15,7 @@ build=$(mktemp -d)
 owns_vm=0
 cleanup() {
     local status=$?
-    if (( owns_vm )); then qvm down "$vm" >/dev/null || status=1; fi
+    if (( owns_vm )); then "$QVM" down "$vm" >/dev/null || status=1; fi
     rm -rf -- "$build"
     exit "$status"
 }
@@ -181,12 +182,12 @@ qcc -Vgcc_ntox86_64 -Wall -Wextra -Werror -Iagent/core \
     "$build/listener.c" agent/core/capsule.c agent/qnx/dumper_notice.c -o "$build/listener"
 
 for attempt in {1..20}; do
-    if qvm list | awk -v vm="$vm" '$1 == vm && $2 == "active" { up=1 } END { exit !up }'; then
+    if "$QVM" list | awk -v vm="$vm" '$1 == vm && $2 == "active" { up=1 } END { exit !up }'; then
         echo "$vm is already running" >&2
         exit 1
     fi
     owns_vm=1
-    if qvm up "$vm" >"$build/boot" 2>&1; then break; fi
+    if "$QVM" up "$vm" >"$build/boot" 2>&1; then break; fi
     if ! grep -Eq 'stopped while booting|did not answer ssh' "$build/boot"; then owns_vm=0; fi
     if (( attempt < 20 )) && grep -Eq 'limit reached:| MB free in WSL' "$build/boot"; then
         sleep 30
@@ -196,14 +197,14 @@ for attempt in {1..20}; do
     exit 1
 done
 guest=/tmp/crashdesk-capture
-qvm ssh "$vm" mkdir "$guest"
-qvm put "$vm" "$build"/{guest.sh,listener,excluded,full,trace,silent} "$guest"
-qvm sudo "$vm" sh "$guest/guest.sh"
+"$QVM" ssh "$vm" mkdir "$guest"
+"$QVM" put "$vm" "$build"/{guest.sh,listener,excluded,full,trace,silent} "$guest"
+"$QVM" sudo "$vm" sh "$guest/guest.sh"
 for name in full trace silent; do
-    qvm get "$vm" "$guest/$name.zip" "$build"
-    qvm get "$vm" "$guest/$name.pid" "$build"
+    "$QVM" get "$vm" "$guest/$name.zip" "$build"
+    "$QVM" get "$vm" "$guest/$name.pid" "$build"
 done
-qvm down "$vm" >/dev/null
+"$QVM" down "$vm" >/dev/null
 owns_vm=0
 
 python3 -B - "$build" <<'PY'

@@ -1,0 +1,192 @@
+#!/bin/bash
+# qvm: named QNX 8.0 test machines in QEMU, for build and test scripts. Linux host (Ubuntu 22.04 or 24.04, or WSL2).
+# Needs: qemu-system-x86_64, qemu-img, sshpass, python3-pil (for qvm shot), and the QNX 8.0 quick start image for QEMU.
+#   QVM_IMG   the quick start output folder that holds ifs.bin and disk-qemu (default ~/qsti/qemu/output)
+#   QVM_STATE where machine files go (default ~/qvm)
+#   QVM_MODE  auto (default), systemd (needs sudo without a password) or daemon (plain background QEMU, no root)
+#
+#   qvm up <name> [--mem 2G] [--cpus 2] [--sound] [--serial-link] [--braille] [--bus2] [--keep] [--qemu PATH] [-- extra qemu args]
+#   qvm ssh <name> [command...]      (runs as qnxuser; use 'qvm sudo' for root)
+#   qvm sudo <name> command...
+#   qvm put <name> <local file>... <remote dir>
+#   qvm get <name> <remote file> <local dir>
+#   qvm down <name> | qvm down --all
+#   qvm list
+#   qvm info <name>                  (ports and files of one machine)
+#   qvm screen <name>                (start QNX Screen on a virtual display, no window)
+#   qvm shot <name> <out.png>        (grab the guest display to a PNG); sound: --sound writes <dir>/out.wav (final at qvm down)
+#
+# Disk: each machine gets its own qcow2 overlay on top of the RAW image (never the .vmdk descriptor; it broke on
+# 2 Dec 2026). The overlay is made new on each 'up' unless --keep. Network: QEMU user mode (no bridge, no root),
+# with ssh forwarded to a port of its own. No window. Limits: at most 14 machines; refused under 6 GB free in WSL or 8 GB free on the PC.
+set -u
+IMG=${QVM_IMG:-$HOME/qsti/qemu/output}
+STATE=${QVM_STATE:-$HOME/qvm}
+# HARD limits (lead, 2 Dec 2026): the environment may LOWER them for a test, never raise them. Two workers raised
+# QVM_MAX to 11 and 13 on 2 Dec while the pool was full.
+HARD_MAXVM=14; HARD_MINFREE_MB=6144; HARD_PCFREE_MB=8192   # cap 14 from 2 Dec 12:00 PM (was 10)
+MAXVM=${QVM_MAX:-$HARD_MAXVM}; [ "$MAXVM" -gt "$HARD_MAXVM" ] 2>/dev/null && MAXVM=$HARD_MAXVM
+MINFREE_MB=${QVM_MINFREE_MB:-$HARD_MINFREE_MB}; [ "$MINFREE_MB" -lt "$HARD_MINFREE_MB" ] 2>/dev/null && MINFREE_MB=$HARD_MINFREE_MB
+BASEPORT=${QVM_BASEPORT:-22200}
+SSHO="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 -o LogLevel=ERROR"
+mkdir -p "$STATE"
+LOCK="$STATE/.lock"
+
+die() { echo "qvm: $*" >&2; exit 1; }
+unit() { echo "qvm-$1"; }
+running() {
+  local d="$STATE/$1" p
+  if [ "$(cat "$d/mode" 2>/dev/null)" = daemon ]; then p=$(cat "$d/qemu.pid" 2>/dev/null); [ -n "$p" ] && kill -0 "$p" 2>/dev/null
+  else systemctl is-active --quiet "$(unit "$1")" 2>/dev/null; fi
+}
+active_names() { local d; for d in "$STATE"/*/; do [ -d "$d" ] || continue; running "$(basename "$d")" && printf '%s ' "$(basename "$d")"; done; }
+MODE=${QVM_MODE:-auto}
+if [ "$MODE" = auto ]; then
+  if command -v systemd-run >/dev/null 2>&1 && [ -d /run/systemd/system ] && sudo -n true 2>/dev/null; then MODE=systemd; else MODE=daemon; fi
+fi
+port_of() { cat "$STATE/$1/ssh_port" 2>/dev/null; }
+check_name() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || die "bad name '$1' (lower case letters, digits, dashes)"; }
+
+alloc_port() {  # prints the base port of a free block of 10 for machine $1. Called with the lock held.
+  # A block counts as used only while its machine is ACTIVE (lane 5 found on 2 Dec that stopped machines kept their
+  # blocks forever and the 100 blocks ran out). The ports must also be free on the host.
+  local name=$1 used="" d n p i
+  for d in "$STATE"/*/; do
+    n=$(basename "$d"); [ "$n" = "$name" ] && continue
+    [ -f "$d/base_port" ] && running "$n" && used="$used $(cat "$d/base_port")"
+  done
+  for i in $(seq 0 999); do
+    p=$((BASEPORT + i * 10))
+    case " $used " in *" $p "*) continue;; esac
+    ss -Hltn "sport >= :$p and sport <= :$((p + 9))" 2>/dev/null | grep -q . && continue
+    echo $p > "$STATE/$name/base_port"; echo $p; return 0
+  done
+  return 1
+}
+
+cmd_up() {
+  local name=$1; shift; check_name "$name"
+  local mem=2G cpus=2 sound=0 serial=0 braille=0 bus2=0 keep=0 qemu=${QEMU:-qemu-system-x86_64} extra=()
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --mem) mem=$2; shift 2;; --cpus) cpus=$2; shift 2;;
+      --sound) sound=1; shift;; --serial-link) serial=1; shift;; --braille) braille=1; shift;;
+      --bus2) bus2=1; shift;; --keep) keep=1; shift;; --qemu) qemu=$2; shift 2;;
+      --) shift; extra=("$@"); break;;
+      *) die "unknown option $1";;
+    esac
+  done
+  exec 9>"$LOCK"; flock -w 60 9 || die "lock busy"
+  running "$name" && die "$name is already up (qvm down $name first)"
+  local up_now; up_now=$(active_names); local n; n=$(echo $up_now | wc -w)
+  [ "$n" -ge "$MAXVM" ] && die "limit reached: $n machines are up (max $MAXVM). Stop one first. Up now: $up_now"
+  local free_mb; free_mb=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  [ "$free_mb" -lt "$MINFREE_MB" ] && die "only $free_mb MB free in WSL (need $MINFREE_MB). Stop a machine first."
+  local pc_kb; pc_kb=$(powershell.exe -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory" 2>/dev/null | tr -dc '0-9')
+  [ -n "$pc_kb" ] && [ $((pc_kb / 1024)) -lt "$HARD_PCFREE_MB" ] && die "the Windows PC has only $((pc_kb / 1024)) MB free (need $HARD_PCFREE_MB). Stop a machine first."
+  local d="$STATE/$name"; mkdir -p "$d"
+  [ -f "$IMG/disk-qemu" ] || die "raw image missing: $IMG/disk-qemu"
+  if [ $keep = 0 ] || [ ! -f "$d/disk.qcow2" ]; then
+    rm -f "$d/disk.qcow2"
+    qemu-img create -q -f qcow2 -b "$IMG/disk-qemu" -F raw "$d/disk.qcow2" || die "overlay failed"
+  fi
+  local sshp; sshp=$(alloc_port "$name") || die "no free port block (active machines: $n)"
+  [[ "$sshp" =~ ^[0-9]+$ ]] || die "port allocation gave '$sshp'"
+  echo "$sshp" > "$d/ssh_port"
+  local fwd="hostfwd=tcp:127.0.0.1:$sshp-:22,hostfwd=tcp:127.0.0.1:$((sshp+1))-:80,hostfwd=tcp:127.0.0.1:$((sshp+2))-:8080,hostfwd=tcp:127.0.0.1:$((sshp+3))-:8000"
+  local accel=(-enable-kvm -cpu host)
+  if [ ! -w /dev/kvm ]; then accel=(-accel tcg -cpu max); echo "qvm: /dev/kvm not usable, running without KVM (much slower)" >&2; fi
+  local args=(-smp "$cpus" "${accel[@]}" -m "$mem"
+    -drive "file=$d/disk.qcow2,if=ide,format=qcow2"
+    -netdev "user,id=net0,$fwd" -device virtio-net-pci,netdev=net0
+    -kernel "$IMG/ifs.bin" -serial "file:$d/console.log"
+    -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0
+    -vga none -device virtio-vga -display none -pidfile "$d/qemu.pid")
+  : > "$d/info"
+  echo "ssh_port=$sshp http_port=$((sshp+1)) port8080=$((sshp+2)) port8000=$((sshp+3))" >> "$d/info"
+  if [ $serial = 1 ]; then
+    local sp=$((sshp+5)); args+=(-chardev "socket,id=link,host=127.0.0.1,port=$sp,server=on,wait=off" -serial chardev:link)
+    echo "serial_link_tcp=$sp (guest /dev/ser2)" >> "$d/info"
+  fi
+  if [ $braille = 1 ]; then
+    args+=(-chardev braille,id=brl -serial chardev:brl)
+    echo "braille=on (guest /dev/ser2 or ser3; needs a BrlAPI server and QEMU with brlapi)" >> "$d/info"
+  fi
+  if [ $sound = 1 ]; then
+    args+=(-audiodev "wav,id=snd0,path=$d/out.wav" -device virtio-sound-pci,audiodev=snd0)
+    echo "sound=virtio-sound-pci -> $d/out.wav" >> "$d/info"
+  fi
+  if [ $bus2 = 1 ]; then
+    local mac; mac=$(printf '52:54:00:42:%02x:%02x' $((RANDOM % 256)) $((RANDOM % 256)))
+    args+=(-netdev socket,id=bus2,mcast=230.0.0.61:1234 -device "virtio-net-pci,netdev=bus2,mac=$mac")
+    echo "bus2=multicast 230.0.0.61:1234 (second card, mac $mac)" >> "$d/info"
+  fi
+  echo "$MODE" > "$d/mode"; rm -f "$d/qemu.pid"
+  if [ "$MODE" = systemd ]; then
+    local envs=()
+    [ $braille = 1 ] && envs+=(--setenv=CONTROLVT=1)
+    sudo systemctl reset-failed "$(unit "$name")" 2>/dev/null
+    sudo systemd-run --quiet --unit="$(unit "$name")" --uid="$(id -u)" --gid=kvm --working-directory="$d" "${envs[@]}" \
+      "$qemu" "${args[@]}" "${extra[@]}" || die "start failed"
+  else
+    ( cd "$d" && if [ $braille = 1 ]; then export CONTROLVT=1; fi
+      "$qemu" "${args[@]}" "${extra[@]}" -daemonize > "$d/qemu.log" 2>&1 ) || { tail -3 "$d/qemu.log" >&2; die "start failed"; }
+  fi
+  flock -u 9
+  local i
+  for i in $(seq 1 60); do
+    running "$name" || { journalctl -u "$(unit "$name")" -n 5 --no-pager 2>/dev/null | tail -3; tail -3 "$d/qemu.log" 2>/dev/null; die "$name stopped while booting"; }
+    timeout 15 sshpass -p qnxuser ssh -n $SSHO -p "$sshp" qnxuser@127.0.0.1 true 2>/dev/null && { echo "$name up: ssh port $sshp ($((i*3)) s)"; return 0; }
+    sleep 3
+  done
+  die "$name did not answer ssh in 180 s (console: $d/console.log)"
+}
+
+cmd_ssh() { local name=$1; shift; local p; p=$(port_of "$name") || die "no such machine"; timeout ${QVM_TIMEOUT:-600} sshpass -p qnxuser ssh -n $SSHO -p "$p" qnxuser@127.0.0.1 "$@"; }
+cmd_sudo() { local name=$1; shift; cmd_ssh "$name" "echo qnxuser | sudo -S -p '' sh -c '$*'"; }
+cmd_put() { local name=$1; shift; local p; p=$(port_of "$name") || die "no such machine"; local args=("$@"); local dst=${args[-1]}; unset 'args[-1]'; timeout 300 sshpass -p qnxuser scp -q $SSHO -P "$p" "${args[@]}" "qnxuser@127.0.0.1:$dst"; }
+cmd_get() { local name=$1 src=$2 dst=$3; local p; p=$(port_of "$name") || die "no such machine"; timeout 300 sshpass -p qnxuser scp -q $SSHO -P "$p" "qnxuser@127.0.0.1:$src" "$dst"; }
+down_one() {
+  local d="$STATE/$1" p
+  if [ "$(cat "$d/mode" 2>/dev/null)" = daemon ]; then
+    p=$(cat "$d/qemu.pid" 2>/dev/null)
+    if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then
+      kill "$p"; for _ in $(seq 1 20); do kill -0 "$p" 2>/dev/null || break; sleep 0.5; done; kill -9 "$p" 2>/dev/null
+    fi
+  else
+    sudo -n systemctl stop "$(unit "$1")" 2>/dev/null; sudo -n systemctl reset-failed "$(unit "$1")" 2>/dev/null
+  fi
+  rm -f "$d/base_port"
+}
+cmd_down() {
+  if [ "${1:-}" = "--all" ]; then
+    local n; for n in $(active_names); do down_one "$n"; done
+    for u in $(systemctl list-units --type=service --all --no-legend --plain 'qvm-*' 2>/dev/null | awk '{print $1}' | grep '^qvm-'); do sudo -n systemctl stop "$u" 2>/dev/null; sudo -n systemctl reset-failed "$u" 2>/dev/null; done
+    echo "machines still up: $(active_names | wc -w)"
+  else
+    down_one "$1"
+  fi
+  return 0
+}
+cmd_list() {
+  printf '%-16s %-8s %-6s\n' NAME STATE SSH
+  for d in "$STATE"/*/; do [ -d "$d" ] || continue; local n; n=$(basename "$d")
+    printf '%-16s %-8s %-6s\n' "$n" "$(running "$n" && echo active || echo inactive)" "$(port_of "$n")"; done
+}
+cmd_info() { cat "$STATE/$1/info"; echo "dir=$STATE/$1"; }
+cmd_screen() {  # start QNX Screen on the image's own virtual display (no window anywhere)
+  cmd_sudo "$1" "slay -f screen 2>/dev/null; screen -u 36:36 -c /usr/share/screen/graphics-virtual-display.conf >/tmp/screen.log 2>&1; waitfor /dev/screen 10 && echo screen up"
+}
+cmd_shot() {    # qvm shot <name> <out.png>: grab the guest display to a PNG on the host
+  local name=$1 outp=$2
+  cmd_sudo "$name" "cd /tmp && screenshot -file=/tmp/qvm-shot.bmp >/dev/null 2>&1 && chmod 644 /tmp/qvm-shot.bmp" || die "screenshot failed (is Screen up? qvm screen $name)"
+  cmd_get "$name" /tmp/qvm-shot.bmp /tmp/qvm-shot-$name.bmp || die "copy failed"
+  python3 -c "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2])" /tmp/qvm-shot-$name.bmp "$outp" && echo "saved $outp"
+}
+
+c=${1:-}; shift || true
+case "$c" in
+  up) cmd_up "$@";; ssh) cmd_ssh "$@";; sudo) cmd_sudo "$@";; put) cmd_put "$@";; get) cmd_get "$@";;
+  down) cmd_down "$@";; list) cmd_list;; info) cmd_info "$@";; screen) cmd_screen "$@";; shot) cmd_shot "$@";;
+  *) sed -n '2,15p' "$0"; exit 1;;
+esac

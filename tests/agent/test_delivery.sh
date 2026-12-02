@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
+QVM=${QVM:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools/qvm}
 set -eo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${QNX_TARGET:-} ]]; then
@@ -21,11 +22,11 @@ cleanup() {
     if (( status )); then
         if [[ -s $work/host.log ]]; then cat "$work/host.log" >&2; fi
         if (( owns_vm )); then
-            qvm sudo "$vm" cat /tmp/crashdesk-delivery/agent.log >&2 || :
-            qvm sudo "$vm" cat /dev/crashdesk >&2 || :
+            "$QVM" sudo "$vm" cat /tmp/crashdesk-delivery/agent.log >&2 || :
+            "$QVM" sudo "$vm" cat /dev/crashdesk >&2 || :
         fi
     fi
-    if (( owns_vm )); then qvm down "$vm" >/dev/null || status=1; fi
+    if (( owns_vm )); then "$QVM" down "$vm" >/dev/null || status=1; fi
     if [[ $work == /tmp/* && -d $work ]]; then rm -rf -- "$work"; fi
     exit "$status"
 }
@@ -116,12 +117,12 @@ done
 [[ -s $work/port ]]
 
 for attempt in {1..20}; do
-    if qvm list | awk -v vm="$vm" '$1 == vm && $2 == "active" { up=1 } END { exit !up }'; then
+    if "$QVM" list | awk -v vm="$vm" '$1 == vm && $2 == "active" { up=1 } END { exit !up }'; then
         echo "$vm is already running" >&2
         exit 1
     fi
     owns_vm=1
-    if qvm up "$vm" >"$work/boot" 2>&1; then break; fi
+    if "$QVM" up "$vm" >"$work/boot" 2>&1; then break; fi
     if ! grep -Eq 'stopped while booting|did not answer ssh' "$work/boot"; then owns_vm=0; fi
     if (( attempt < 20 )) && grep -Eq 'limit reached:| MB free in WSL' "$work/boot"; then
         sleep 30
@@ -199,9 +200,9 @@ esac
 GUEST
 
 guest=/tmp/crashdesk-delivery
-qvm ssh "$vm" mkdir "$guest"
-qvm put "$vm" "$work/guest.sh" "$work/bin/crashd" "$work/bin/null_write" "$guest"
-qvm sudo "$vm" sh "$guest/guest.sh" start "$(cat "$work/port")"
+"$QVM" ssh "$vm" mkdir "$guest"
+"$QVM" put "$vm" "$work/guest.sh" "$work/bin/crashd" "$work/bin/null_write" "$guest"
+"$QVM" sudo "$vm" sh "$guest/guest.sh" start "$(cat "$work/port")"
 wait_for() {
     for attempt in {1..90}; do
         if [[ -e $work/$1 ]]; then return; fi
@@ -212,13 +213,13 @@ wait_for() {
     return 1
 }
 wait_for replay
-qvm sudo "$vm" sh "$guest/guest.sh" pending
-qvm get "$vm" "$guest/pending.zip" "$work"
+"$QVM" sudo "$vm" sh "$guest/guest.sh" pending
+"$QVM" get "$vm" "$guest/pending.zip" "$work"
 cmp "$work/posted.zip" "$work/pending.zip"
 echo 'PASS lost reply and mismatched receipt preserve the queued bytes'
 touch "$work/release"
 wait_for matched
-qvm sudo "$vm" sh "$guest/guest.sh" drained
+"$QVM" sudo "$vm" sh "$guest/guest.sh" drained
 
 python3 -B - "$work" <<'PY'
 from contextlib import closing

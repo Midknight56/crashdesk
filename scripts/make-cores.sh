@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
+QVM=${QVM:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/tools/qvm}
 set -eo pipefail
 cd "$(dirname "$0")/.."
 source ~/qnx800/qnxsdp-env.sh >/dev/null
@@ -35,7 +36,7 @@ stage=$(mktemp -d -- "$out/.capture.XXXXXXXX")
 owns_vm=0
 cleanup() {
     rc=$?
-    if (( owns_vm )); then qvm down "$vm" || rc=1; fi
+    if (( owns_vm )); then "$QVM" down "$vm" || rc=1; fi
     rm -rf -- "$stage" "$build"
     exit "$rc"
 }
@@ -81,12 +82,12 @@ done
 GUEST
 # A boot can start the unit before reporting a transport error.
 for attempt in {0..15}; do
-    if qvm list | awk -v vm="$vm" '$1 == vm && $2 == "active" { up=1 } END { exit !up }'; then
+    if "$QVM" list | awk -v vm="$vm" '$1 == vm && $2 == "active" { up=1 } END { exit !up }'; then
         echo "$vm is already running" >&2
         exit 1
     fi
     owns_vm=1
-    if qvm up "$vm" >"$build/boot" 2>&1; then owns_vm=1; break; fi
+    if "$QVM" up "$vm" >"$build/boot" 2>&1; then owns_vm=1; break; fi
     if ! grep -Eq 'stopped while booting|did not answer ssh' "$build/boot"; then owns_vm=0; fi
     if grep -Eq 'limit reached:| MB free in WSL' "$build/boot"; then
         if (( attempt < 15 )); then sleep 120; continue; fi
@@ -95,7 +96,7 @@ for attempt in {0..15}; do
     exit 1
 done
 guest=/tmp/crashdesk
-qvm ssh "$vm" mkdir "$guest"
+"$QVM" ssh "$vm" mkdir "$guest"
 send=("$build/notify" "$build/capture.sh")
 for name in "${names[@]}"; do
     send+=("$build/$name")
@@ -105,10 +106,10 @@ for name in "${names[@]}"; do
         cp -- "$build/libfixture.so" "$stage/"
     fi
 done
-qvm put "$vm" "${send[@]}" "$guest"
-qvm sudo "$vm" sh "$guest/capture.sh" "${names[@]}"
+"$QVM" put "$vm" "${send[@]}" "$guest"
+"$QVM" sudo "$vm" sh "$guest/capture.sh" "${names[@]}"
 for name in "${names[@]}"; do
-    qvm get "$vm" "$guest/$name.core" "$stage/"
+    "$QVM" get "$vm" "$guest/$name.core" "$stage/"
     test -s "$stage/$name.core"
 done
 for file in "${artifacts[@]}"; do mv -- "$stage/$file" "$out/$file"; done

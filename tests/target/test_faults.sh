@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
+QVM=${QVM:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/tools/qvm}
 set -eo pipefail
 cd "$(dirname "$0")/../.."
 source ~/qnx800/qnxsdp-env.sh >/dev/null
@@ -17,7 +18,7 @@ cleanup() {
         kill "$outage_pid" 2>/dev/null || :
         wait "$outage_pid" 2>/dev/null || :
     fi
-    if (( owns_vm )); then qvm down "$vm" >/dev/null || status=1; fi
+    if (( owns_vm )); then "$QVM" down "$vm" >/dev/null || status=1; fi
     if [[ -n $host_pid ]]; then
         kill "$host_pid" 2>/dev/null || :
         wait "$host_pid" 2>/dev/null || :
@@ -42,12 +43,12 @@ boot() {
                  -qmp "unix:$work/monitor.sock,server=on,wait=off")
     fi
     for attempt in {1..30}; do
-        if qvm list | awk -v vm="$vm" '$1 == vm && $2 == "active" { up=1 } END { exit !up }'; then
+        if "$QVM" list | awk -v vm="$vm" '$1 == vm && $2 == "active" { up=1 } END { exit !up }'; then
             echo "$vm is already running" >&2
             return 1
         fi
         owns_vm=1
-        if qvm up "$vm" "$@" "${options[@]}" >"$work/boot" 2>&1; then return; fi
+        if "$QVM" up "$vm" "$@" "${options[@]}" >"$work/boot" 2>&1; then return; fi
         if grep -Eq 'stopped while booting|did not answer ssh' "$work/boot"; then
             echo 'FAIL test guest unavailable' >&2
             return 1
@@ -64,7 +65,7 @@ boot() {
 
 guest=/data/var/crashdesk-faults
 guest_action() {
-    qvm sudo "$vm" sh "$guest/fault_guest.sh" "$@"
+    "$QVM" sudo "$vm" sh "$guest/fault_guest.sh" "$@"
 }
 
 wait_ready() {
@@ -101,13 +102,13 @@ if [[ $mode == --faults ]]; then
     truncate -s 64M "$work/queue.raw"
 fi
 boot
-qvm ssh "$vm" mkdir /tmp/crashdesk-faults
-qvm put "$vm" tests/target/fault_guest.sh "$work/bin/crashd" "$work/bin/null_write" agent/qnx/dumper-setup.sh /tmp/crashdesk-faults
-qvm sudo "$vm" cp -R /tmp/crashdesk-faults "$guest"
-qvm sudo "$vm" sh "$guest/dumper-setup.sh"
+"$QVM" ssh "$vm" mkdir /tmp/crashdesk-faults
+"$QVM" put "$vm" tests/target/fault_guest.sh "$work/bin/crashd" "$work/bin/null_write" agent/qnx/dumper-setup.sh /tmp/crashdesk-faults
+"$QVM" sudo "$vm" cp -R /tmp/crashdesk-faults "$guest"
+"$QVM" sudo "$vm" sh "$guest/dumper-setup.sh"
 
 if [[ $mode == --delivery ]]; then
-    qvm sudo "$vm" mkdir "$guest/volume"
+    "$QVM" sudo "$vm" mkdir "$guest/volume"
     python3 -B tests/target/fault_host.py delivery-host "$work" >"$work/host.log" 2>&1 &
     host_pid=$!
     wait_ready online 20
@@ -119,8 +120,8 @@ if [[ $mode == --delivery ]]; then
     exit
 fi
 
-qvm put "$vm" "$work/fill_disk" "$QNX_TARGET/x86_64/sbin/mkqnx6fs" /tmp/crashdesk-faults
-qvm sudo "$vm" cp /tmp/crashdesk-faults/fill_disk "$guest"
+"$QVM" put "$vm" "$work/fill_disk" "$QNX_TARGET/x86_64/sbin/mkqnx6fs" /tmp/crashdesk-faults
+"$QVM" sudo "$vm" cp /tmp/crashdesk-faults/fill_disk "$guest"
 guest_action prepare_disk
 
 python3 -B tests/target/fault_host.py host "$work" >"$work/host.log" 2>&1 &
@@ -133,11 +134,11 @@ guest_action retry
 guest_action queue >"$work/pre-reboot"
 test "$(wc -l <"$work/pre-reboot")" -eq 1
 
-qvm sudo "$vm" sync
-qvm down "$vm" >/dev/null
+"$QVM" sudo "$vm" sync
+"$QVM" down "$vm" >/dev/null
 owns_vm=0
 boot --keep
-qvm sudo "$vm" sh "$guest/dumper-setup.sh"
+"$QVM" sudo "$vm" sh "$guest/dumper-setup.sh"
 guest_action mount_disk
 guest_action start "$port"
 guest_action retry
@@ -170,7 +171,7 @@ else
     python3 -B tests/target/fault_host.py outage "$work" >"$work/outage.log" 2>&1 &
     outage_pid=$!
     wait_ready link-down 10 "$outage_pid" || { cat "$work/outage.log" >&2; exit 1; }
-    if qvm ssh "$vm" true >/dev/null 2>&1; then
+    if "$QVM" ssh "$vm" true >/dev/null 2>&1; then
         echo 'FAIL test guest was reachable with the network cut' >&2
         exit 1
     fi

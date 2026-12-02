@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+QVM=${QVM:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/tools/qvm}
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -23,7 +24,7 @@ owns_vm=0
 cleanup() {
     local status=$?
     if (( owns_vm )); then
-        qvm down "$vm" >&2 || status=1
+        "$QVM" down "$vm" >&2 || status=1
     fi
     rm -f -- "$build/notify" "$build/crash" "$build/guest.sh"
     rmdir -- "$build"
@@ -109,22 +110,22 @@ chmod 644 export/crash.core
 test "$c4_ok" -eq 1
 GUEST
 
-if qvm list | awk -v name="$vm" '$1 == name && $2 == "active" { found = 1 } END { exit !found }'; then
+if "$QVM" list | awk -v name="$vm" '$1 == name && $2 == "active" { found = 1 } END { exit !found }'; then
     printf 'FAIL: %s is already running\n' "$vm" >&2
     exit 1
 fi
 owns_vm=1
-qvm up "$vm" >/dev/null
-qvm ssh "$vm" mkdir /tmp/crashdesk-check
-qvm put "$vm" "$build/notify" "$build/crash" "$build/guest.sh" /tmp/crashdesk-check
+"$QVM" up "$vm" >/dev/null
+"$QVM" ssh "$vm" mkdir /tmp/crashdesk-check
+"$QVM" put "$vm" "$build/notify" "$build/crash" "$build/guest.sh" /tmp/crashdesk-check
 guest_status=0
-output=$(qvm sudo "$vm" sh /tmp/crashdesk-check/guest.sh) || guest_status=$?
+output=$("$QVM" sudo "$vm" sh /tmp/crashdesk-check/guest.sh) || guest_status=$?
 printf '%s\n' "$output"
 
 expected=$(sed -n 's/^PASS C1: core bytes=//p' <<<"$output")
 if [[ -n "$fixture_dir" && -n "$expected" ]]; then
     mkdir -p -- "$fixture_dir"
-    qvm get "$vm" /tmp/crashdesk-check/export/crash.core "$fixture_dir"
+    "$QVM" get "$vm" /tmp/crashdesk-check/export/crash.core "$fixture_dir"
     cp -- "$build/crash" "$fixture_dir/crash"
     test "$(wc -c <"$fixture_dir/crash.core")" -eq "$expected"
     cmp "$build/crash" "$fixture_dir/crash"
