@@ -1,0 +1,8 @@
+First T5 run before the test setup fix
+
+    assert push(root / "bin", store) == 1
+AssertionError
+
+Existing fixed address tests with nine fresh crash files
+
+4 failed, 9 passed
