@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
 
-vm=${CRASHDESK_VM:-helper-lane4-1}
+vm=${CRASHDESK_VM:-crashdesk-1}
 [[ $vm =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Invalid machine name" >&2; exit 2; }
 default=/mnt/d/Projects/qnx-entries/_shared/crashdesk-fixtures/cores
 out=$(realpath -m -- "${1:-$default}")
