@@ -22,3 +22,5 @@ qnx800/
 *.keystore
 # Large data fetched by script
 data/raw/
+*.egg-info/
+__pycache__/
