@@ -1,0 +1,12 @@
+...........null_write: Guess: Null pointer dereference. The code attempts to write to a null pointer address (0x0) in a null_store function.
+stack_overflow: Guess: Stack overflow. The function exhaust_stack calls itself recursively with increasing depth, and the recursion depth reaches 249 iterations, leading to stack overflow.
+abort_call: Guess: Aborted execution via abort(). The process calls abort() in stop_request, which triggers a signal 6 (ABRT) and terminates the program.
+bad_free: Guess: Invalid memory deallocation. The function release_invalid calls free on a memory address derived from the integer 1, which is not a valid heap address.
+divide_zero: Guess: Division by zero. The code attempts to divide 7 by 0 in the function divide_sample at line 8.
+second_thread: Guess: Null pointer dereference. The code attempts to write to a null pointer address in the worker_store function.
+shared_library: Guess: Null pointer dereference. The code attempts to dereference a null pointer (0x0) by reading from *address.
+cpp_throw: Guess: Uncaught exception. The function throw_sample calls throw 7, which triggers a signal 6 (ABRT) in the program.
+kill_signal: Guess: Signal delivery initiated by send_quit. The process calls send_quit, which sends a SIGQUIT signal to itself via kill(), leading to a signal 3 (SIGQUIT) delivery.
+Fault kinds matched: 9/9
+.
+12 passed in 8.02s
