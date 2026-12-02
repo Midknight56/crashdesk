@@ -102,7 +102,7 @@ if [[ $mode == --faults ]]; then
 fi
 boot
 qvm ssh "$vm" mkdir /tmp/crashdesk-faults
-qvm put "$vm" tests/target/fault_guest.sh "$work/bin/crashd" "$work/bin/null_write" \n    agent/qnx/dumper-setup.sh /tmp/crashdesk-faults
+qvm put "$vm" tests/target/fault_guest.sh "$work/bin/crashd" "$work/bin/null_write" agent/qnx/dumper-setup.sh /tmp/crashdesk-faults
 qvm sudo "$vm" cp -R /tmp/crashdesk-faults "$guest"
 qvm sudo "$vm" sh "$guest/dumper-setup.sh"
 
