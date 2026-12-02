@@ -1,0 +1,69 @@
+# Crash Desk
+
+Crash reports for QNX devices in the field: the core goes home safely and becomes a source line and a group of crashes with the same cause.
+<!-- 139 characters -->
+
+## Judging criteria at a glance
+
+**Technological Implementation.** The device service registers with the QNX dump service, packs each finished core with its notes, modules and log tail, and keeps it in a disk queue until the server has it. The host reads QNX cores with no debugger: signal, thread count and fault address matched the debugger in all 12 checks. [Check it](../../evidence/gate/gate-2026-12-02.md)
+
+**Design.** One page per cause: the fault in plain words, the source line in context, each thread's call chain, the log tail, the loaded modules, every receipt and a debugger command ready to copy. Our crashes from the guest fell into 9 groups, one per planted fault. [Check it](../../evidence/gate/gate-2026-12-02.md)
+
+**Potential Impact.** A car, a pump or a factory controller that restarts in the field leaves a core file nobody can reach. Crash Desk sends it home as it happens. A crash on the guest reached the server and showed the function and line `null_write.c:5` on one receipt. [Check it](../../evidence/packages/9-E/T4-main.txt)
+
+**Innovation & AI Creativity.** The server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds. An optional local guess about the cause sits beside the facts and never replaces them; it named the right fault kind for all 9 crash types. [Check it](../../server/ai/test-after.txt)
+
+## In short
+
+When a program on a QNX 8.0 device crashes, Crash Desk gets the core from the dump service, sends it home safely, and shows the engineer the line of code and every other crash with the same cause.
+
+## What it does
+
+The device service watches for finished cores, keeps only the processes on its list, and queues each report on disk with a key made once per crash. It uploads each report until the server confirms it, so a retry never makes a second report. The server groups reports by cause and shows one page per group. A command for continuous integration fails a build only when a new cause appears. [README](../../README.md)
+
+## How it was built
+
+The device side is C. It registers for a pulse from the dump service, reads the finished core, writes a capsule (a ZIP with the raw QNX notes, stack windows, modules with build IDs and the log tail), and serves status and settings through a resource manager at `/dev/crashdesk`. [Device service](../../agent/qnx/main.c) · [Capsule format](../../docs/CAPSULE.md)
+
+The server is Python. It reads QNX ELF notes directly, finds debug data by build ID, walks the stack with call frame rules, groups crashes and serves the page. [Core reader](../../server/corefile/__init__.py) · [Page](../../server/web/page.py)
+
+## Challenges
+
+Two crashes of the same program at the same moment wrote one core file, so one report was lost. The fix starts the dump service with its option that adds the process ID to each core name, and the device setup guide says how. [Device setup](../../docs/DEVICE-SETUP.md) · [Check it](../../evidence/packages/9-D2/simultaneous.txt)
+
+A report must survive a reboot, a nearly full disk and a long network cut without being lost or sent twice. The queue keeps the exact bytes and the same key until the server answers. [Delivery test](../../evidence/packages/T5-rerun/T5-alone.txt)
+
+## What we learned
+
+A report key made once, before the report is queued, is what makes retries safe: the server can tell a repeat from a new crash. Reading the QNX notes directly lets the server work with no QNX tools installed. [Capsule format](../../docs/CAPSULE.md)
+
+## What is next
+
+Test the Arm build on a board. Add HTTPS with device certificates for a deployed server. [Test limits](../../README.md#honest-limits)
+
+## Built with
+
+- QNX
+- C
+- Python
+- SQLite
+- pyelftools
+
+## Upstream project URL
+
+N/A
+
+## Pull request URL
+
+N/A
+
+## Codelab
+
+[`codelab/markdown/qnx-crash-to-source-line/qnx-crash-to-source-line.md`](../../codelab/markdown/qnx-crash-to-source-line/qnx-crash-to-source-line.md)
+
+## Video guide
+
+- 0:00 A program crashes on the QNX guest.
+- 0:10 The crash arrives on the live page with its source line.
+- 0:30 More crashes of the same cause join one group.
+- 0:45 The continuous integration command flags only a new cause.
