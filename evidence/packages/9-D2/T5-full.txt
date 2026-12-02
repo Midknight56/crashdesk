@@ -1,0 +1,8 @@
+rc=0
+PASS application queue retained 1 report after reboot
+PASS application queue volume nearly full
+PASS application queue retained 3 reports through the outage
+Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+l4-lead-7        inactive 22210 
+
+[exited with code 0]
