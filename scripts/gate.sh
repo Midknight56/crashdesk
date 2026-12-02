@@ -71,6 +71,7 @@ gate_case() {
         evidence=$(awk '/^FAIL / || /^Application counts: / {last=$0} END {print last}' "$output")
         printf '| %s | %s | RED | %s |\n' "$id" "$label" "${evidence:-Check returned an error}"
         red=$((red + 1))
+        mkdir -p build/gate && cp -- "$output" "build/gate/$id.out" && echo "$id log kept: build/gate/$id.out" >&2
     fi
     child=
 }
