@@ -1,0 +1,4 @@
+PASS full: capture key, fault thread and collection policy
+Traceback (most recent call last):
+  File "<stdin>", line 32, in <module>
+AssertionError

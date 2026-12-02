@@ -1,0 +1,5 @@
+PASS full: capture key, fault thread and collection policy
+PASS trace: capture key, fault thread and collection policy
+PASS silent: capture key, fault thread and collection policy
+PASS excluded process: no capsule
+PASS archive cap and atomic publication
