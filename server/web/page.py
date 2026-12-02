@@ -8,6 +8,7 @@ from urllib.parse import quote, urlencode
 
 from .. import ai
 from ..model import Crash, Frame, Module, Registers, Thread
+from ..symbolize import SymbolFrame
 
 CSS = """
 :root { color-scheme: light; font: 15px/1.5 system-ui, sans-serif; color: #172131; background: #edf0f4 }
@@ -98,7 +99,7 @@ def _crash(report):
         registers = thread["registers"]
         registers["dwarf"] = {int(reg): value for reg, value in registers["dwarf"].items()}
         threads.append(Thread(thread["tid"], Registers(**registers),
-                              [Frame(**frame) for frame in thread["frames"]]))
+                              [SymbolFrame(**frame) for frame in thread["frames"]]))
     modules = [Module(**module) for module in data.pop("modules")]
     return Crash(**data, threads=threads, modules=modules)
 
@@ -192,7 +193,8 @@ def _thread_panel(crash):
         label = '<span class="chip">Faulting thread</span>' if faulting else ""
         frames = []
         for frame in thread.frames or [Frame(thread.registers.pc)]:
-            name = escape(frame.function) if frame.function else "Missing symbols"
+            name = (escape(frame.function) if frame.function
+                    else escape(getattr(frame, "symbol_error", None) or "Missing symbols"))
             where = ""
             if frame.file and frame.line:
                 where = f" · {escape(_source_name(frame.file))}:{frame.line}"
