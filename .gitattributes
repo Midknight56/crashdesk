@@ -6,3 +6,4 @@ Makefile text eol=lf
 *.mk text eol=lf
 *.png binary
 *.wav binary
+tools/qvm text eol=lf
