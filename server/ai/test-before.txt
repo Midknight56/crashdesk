@@ -1,0 +1,68 @@
+FFFFFFFFs                                                                [100%]
+=================================== FAILURES ===================================
+________________ test_optional_guess_keeps_page_and_crash_facts ________________
+tests/host/test_note.py:84: in test_optional_guess_keeps_page_and_crash_facts
+    assert explain(crash, excerpt) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^
+server/ai/__init__.py:8: in explain
+    raise NotImplementedError
+E   NotImplementedError
+_______________ test_bad_provider_reply_leaves_report_open[503-] _______________
+tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
+    assert explain(crash, "") is None
+           ^^^^^^^^^^^^^^^^^^
+server/ai/__init__.py:8: in explain
+    raise NotImplementedError
+E   NotImplementedError
+______________ test_bad_provider_reply_leaves_report_open[200-{] _______________
+tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
+    assert explain(crash, "") is None
+           ^^^^^^^^^^^^^^^^^^
+server/ai/__init__.py:8: in explain
+    raise NotImplementedError
+E   NotImplementedError
+_______ test_bad_provider_reply_leaves_report_open[200-{"response": []}] _______
+tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
+    assert explain(crash, "") is None
+           ^^^^^^^^^^^^^^^^^^
+server/ai/__init__.py:8: in explain
+    raise NotImplementedError
+E   NotImplementedError
+_ test_bad_provider_reply_leaves_report_open[200-{"response": "  ", "done": true}] _
+tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
+    assert explain(crash, "") is None
+           ^^^^^^^^^^^^^^^^^^
+server/ai/__init__.py:8: in explain
+    raise NotImplementedError
+E   NotImplementedError
+_ test_bad_provider_reply_leaves_report_open[200-{"response": "partial", "done": false}] _
+tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
+    assert explain(crash, "") is None
+           ^^^^^^^^^^^^^^^^^^
+server/ai/__init__.py:8: in explain
+    raise NotImplementedError
+E   NotImplementedError
+____________ test_bad_provider_reply_leaves_report_open[200-body5] _____________
+tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
+    assert explain(crash, "") is None
+           ^^^^^^^^^^^^^^^^^^
+server/ai/__init__.py:8: in explain
+    raise NotImplementedError
+E   NotImplementedError
+_________________________ test_invalid_port_is_ignored _________________________
+tests/host/test_note.py:128: in test_invalid_port_is_ignored
+    assert explain(crash, "") is None
+           ^^^^^^^^^^^^^^^^^^
+server/ai/__init__.py:8: in explain
+    raise NotImplementedError
+E   NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/host/test_note.py::test_optional_guess_keeps_page_and_crash_facts
+FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[503-]
+FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-{]
+FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-{"response": []}]
+FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-{"response": "  ", "done": true}]
+FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-{"response": "partial", "done": false}]
+FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-body5]
+FAILED tests/host/test_note.py::test_invalid_port_is_ignored - NotImplemented...
+8 failed, 1 skipped in 3.97s
