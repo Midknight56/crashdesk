@@ -1,0 +1,12 @@
+{
+  "frames": {
+    "0x1200": ["route_update", "nav.c", 212],
+    "0x1500": ["route_rebuild", "nav.c", 210]
+  },
+  "modules": [
+    {"path": "/opt/field/nav", "base": 4096, "build_id": "a17c9e02"},
+    {"path": "/lib/libdispatch.so", "base": 16384, "build_id": null}
+  ],
+  "log": "08:42:16  route received <route>\n08:42:16  updating route table\n08:42:16  restart requested\n",
+  "guess": "Route allocation may have returned null."
+}
