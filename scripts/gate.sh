@@ -13,17 +13,21 @@ if [[ -z $gaming_check ]]; then
         fi
     done
 fi
-if [[ ! -f $gaming_check ]] || ! gaming_path=$(wslpath -w "$gaming_check"); then
-    echo 'Gate stopped: game check unavailable' >&2
-    exit 2
-fi
-if ! gaming=$(powershell.exe -NoProfile -NonInteractive -File "$gaming_path" 2>&1); then
-    printf 'Gate stopped: %s\n' "${gaming%$'\r'}" >&2
-    exit 2
-fi
-if [[ ${gaming%$'\r'} != free ]]; then
-    echo 'Gate stopped: game check gave no clear result' >&2
-    exit 2
+# The development PC has a check that holds the gate while its owner plays a game.
+# Other machines do not have it, and run the gate without it.
+if [[ -n $gaming_check && -f $gaming_check ]]; then
+    if ! gaming_path=$(wslpath -w "$gaming_check"); then
+        echo 'Gate stopped: game check unavailable' >&2
+        exit 2
+    fi
+    if ! gaming=$(powershell.exe -NoProfile -NonInteractive -File "$gaming_path" 2>&1); then
+        printf 'Gate stopped: %s\n' "${gaming%$'\r'}" >&2
+        exit 2
+    fi
+    if [[ ${gaming%$'\r'} != free ]]; then
+        echo 'Gate stopped: game check gave no clear result' >&2
+        exit 2
+    fi
 fi
 
 export CRASHDESK_VM
