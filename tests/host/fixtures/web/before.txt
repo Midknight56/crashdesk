@@ -1,0 +1,48 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_________ test_receipt_links_to_group_thread_and_source_after_restart __________
+tests/host/test_web.py:124: in test_receipt_links_to_group_thread_and_source_after_restart
+    with running(database) as port:
+/usr/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/host/test_web.py:97: in running
+    raise state["error"]
+tests/host/test_web.py:88: in start
+    web.serve("127.0.0.1", 0, database, FIXTURES, on_ready=on_ready)
+E   TypeError: serve() got an unexpected keyword argument 'on_ready'
+________________ test_simultaneous_uploads_and_conflicting_key _________________
+tests/host/test_web.py:157: in test_simultaneous_uploads_and_conflicting_key
+    with running(database) as port, ThreadPoolExecutor(6) as pool:
+/usr/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/host/test_web.py:97: in running
+    raise state["error"]
+tests/host/test_web.py:88: in start
+    web.serve("127.0.0.1", 0, database, FIXTURES, on_ready=on_ready)
+E   TypeError: serve() got an unexpected keyword argument 'on_ready'
+___________________ test_invalid_input_leaves_key_available ____________________
+tests/host/test_web.py:175: in test_invalid_input_leaves_key_available
+    with running(database) as port:
+/usr/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/host/test_web.py:97: in running
+    raise state["error"]
+tests/host/test_web.py:88: in start
+    web.serve("127.0.0.1", 0, database, FIXTURES, on_ready=on_ready)
+E   TypeError: serve() got an unexpected keyword argument 'on_ready'
+__________________ test_ingest_without_optional_integrations ___________________
+tests/host/test_web.py:190: in test_ingest_without_optional_integrations
+    assert web.ingest(body, KEY, database) == (KEY, True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+server/web/__init__.py:8: in ingest
+    raise NotImplementedError
+E   NotImplementedError
+=========================== short test summary info ============================
+FAILED tests/host/test_web.py::test_receipt_links_to_group_thread_and_source_after_restart
+FAILED tests/host/test_web.py::test_simultaneous_uploads_and_conflicting_key
+FAILED tests/host/test_web.py::test_invalid_input_leaves_key_available - Type...
+FAILED tests/host/test_web.py::test_ingest_without_optional_integrations - No...
+4 failed in 0.38s
