@@ -137,6 +137,7 @@ qvm sudo "$vm" sync
 qvm down "$vm" >/dev/null
 owns_vm=0
 boot --keep
+qvm sudo "$vm" sh "$guest/dumper-setup.sh"
 guest_action mount_disk
 guest_action start "$port"
 guest_action retry
