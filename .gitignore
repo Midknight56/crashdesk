@@ -1,0 +1,24 @@
+# Build output
+build/
+out/
+*.o
+*.so
+*.a
+# Upstream source trees are fetched by script, never committed
+upstream/
+_upstream/
+# QNX kit files and images must never be committed (QNX licence)
+*.ifs
+*.vmdk
+disk-qemu*
+qnx800/
+# Local machine and worker files
+.worker/
+*.log
+.env
+.dev.vars
+*.p8
+*.p12
+*.keystore
+# Large data fetched by script
+data/raw/
