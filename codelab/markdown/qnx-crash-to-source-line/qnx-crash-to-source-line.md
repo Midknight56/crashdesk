@@ -90,7 +90,7 @@ tools/qvm put lab-1 "$lab/crashd" "$lab/null_write" /tmp
 Start `crashd`. `--allow` names the only program it collects. `--queue` is the folder that keeps reports until the server confirms them.
 
 ```bash
-tools/qvm sudo lab-1 'cd /tmp && nohup ./crashd --device lab --queue /tmp/queue --server http://10.0.2.2:8000 --allow /tmp/null_write --mode full </dev/null >/tmp/crashd.log 2>&1 &'
+tools/qvm sudo lab-1 'cd /tmp; ./crashd --device lab --queue /tmp/queue --server http://10.0.2.2:8000 --allow /tmp/null_write --mode full </dev/null >/tmp/crashd.log 2>&1 &'
 sleep 3
 tools/qvm sudo lab-1 cat /dev/crashdesk
 ```
