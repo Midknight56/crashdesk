@@ -1,42 +1,67 @@
 ﻿# Crash Desk
 
-__ONE_LINE__
+Crash reports for QNX 8.0 devices in the field. When a process crashes, a small agent on the device packs the core, keeps it safe on disk until the server has it, and the server shows the thread, the source line and every other crash with the same cause.
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** __PROOF__ (files: __FILES__)
+**Technological Implementation.** The device agent `crashd` registers with the QNX dump service (`/proc/dumper`) and gets a pulse when a core file is complete. It packs the raw QNX ELF notes, stack windows, loaded modules with build IDs and the process's log tail into one capsule, puts it in a disk queue and uploads it with a stable key, so a retry never makes a second report. Status and settings are at `/dev/crashdesk`, a resource manager. The host reads QNX cores and capsules with no QNX kit and no debugger: on 9 real cores from the guest, signal, thread count and fault address matched the debugger in all 12 checks, and all 9 planted source lines were found. The full gate passed 7 of 8 rows on a fresh guest; the 8th (Arm) is not tested. Check it: [agent](agent/qnx/main.c), [capsule format](docs/CAPSULE.md), [core reader](server/corefile/__init__.py), [gate table](evidence/gate/gate-2026-12-02.md).
 
-**Design.** __PROOF__
+**Design.** One page per cause. It leads with the fault in plain words and the source line, then shows the source around the line, each thread with its call chain, the log tail, the loaded modules, every receipt, and a debugger command ready to copy. Crashes with the same cause fall into one group: 50 crashes from the guest became 9 groups, one per planted fault. A command for continuous integration fails a build only when a new cause appears. Check it: [page code](server/web/page.py), [grouping](server/group.py), [gate table](evidence/gate/gate-2026-12-02.md).
 
-**Potential Impact.** __PROOF__ (sources: __SOURCES__)
+**Potential Impact.** A car, a medical pump or a factory controller that restarts in the field leaves a core file on a device nobody can reach. Engineers then ask for the device back, or guess. Crash Desk sends each crash home as it happens, keeps it through a reboot, a full disk or a lost network, and turns it into a source line. On QNX this works without a debugger on the device, because the dump service tells the agent the moment a core is ready. Check it: [device setup](docs/DEVICE-SETUP.md), [delivery test](evidence/packages/9-E/T4-main.txt).
 
-**Innovation & AI Creativity.** __PROOF__
+**Innovation & AI Creativity.** Crash Desk needs no debugger and no build tree on the machine that reads the core. It reads QNX's own note records directly and matches each module to its debug data by build ID, so one server can read cores from many builds. An optional local model writes a short, labelled guess about the cause beside the facts; it never replaces the trace. On the 9 sample crashes it named the right kind of fault 9 times. Check it: [guess test](server/ai/test-after.txt), [model note](server/ai/README.md).
 
 ## In short
 
-__WHO__ has __PROBLEM__. This project __WHAT__, on QNX 8.0. __KEY_NUMBER__.
+When a program on a QNX 8.0 device crashes, Crash Desk gets the core from the dump service, sends it home safely, and shows the engineer the line of code and every other crash with the same cause. In our test, one crash on the guest reached the server and showed `null_store` at `null_write.c:5`.
 
 ## Run it
 
-QNX SDP 8.0, the QNX 8.0 quick start image for QEMU (x86_64), the qcc toolchain. Full steps: [BUILD.md](BUILD.md).
+Ubuntu 24.04 in WSL, Python 3.12, the QNX SDP 8.0 kit for x86_64, and the QNX 8.0 quick start image for QEMU. Full steps: [BUILD.md](BUILD.md).
 
 ```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install './server[test]'
+source .venv/bin/activate
 source ~/qnx800/qnxsdp-env.sh
+export QVM_IMG=/path/to/quickstart/output
 ./scripts/build.sh
-./scripts/run-qemu.sh /path/to/quickstart/output
-./scripts/gate.sh
+CRASHDESK_VM=crashdesk-check ./scripts/gate.sh
+```
+
+The gate makes its own crash files on fresh QNX test machines, stops each machine after, and prints one table. It takes about 70 minutes, because one row cuts the network for an hour.
+
+To see the page, start the server and open `http://127.0.0.1:8000`:
+
+```bash
+crashdesk serve
 ```
 
 ## Check it
 
 | Claim | Where to look |
 | --- | --- |
-| __CLAIM__ | `__PATH__` |
+| Signal, thread count and fault address match the debugger on 9 cores | `evidence/gate/gate-2026-12-02.md` (T1) |
+| 9 planted source lines found | `evidence/gate/gate-2026-12-02.md` (T2) |
+| 50 crashes in 9 groups | `evidence/gate/gate-2026-12-02.md` (T3) |
+| Device to server, the receipt shows `null_write.c:5` | `evidence/packages/9-E/T4-main.txt` |
+| Two crashes at once give two reports | `evidence/packages/9-D2/simultaneous.txt` |
+| Reports kept through a reboot, a full disk and a one hour network cut | `evidence/packages/T5-rerun/T5-alone.txt` |
+| Continuous integration flags only new causes | `evidence/gate/gate-2026-12-02.md` (T6) |
+| The optional guess named the fault kind 9 of 9 times | `server/ai/test-after.txt` |
 
 ## Honest limits
 
-__LIMITS__
+- Tested on QNX 8.0 in QEMU on x86_64. The Arm build is not tested.
+- The crashes are our own sample programs with planted faults.
+- The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) passed in 2 of 3 runs. The cause of the red run is not yet known.
+- QNX's dump service names cores by process name. Two crashes of the same program at the same moment need `dumper` started with `-I`. See [device setup](docs/DEVICE-SETUP.md).
+- Full mode can carry private bytes from the program's memory. Trace mode keeps only registers and addresses, and only listed processes are collected.
+- The page is served over plain HTTP on the local machine in our tests. A deployed server needs HTTPS.
+
+Sources: [pyelftools](https://github.com/eliben/pyelftools) · [Qwen3 4B Instruct 2507 model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)
 
 ## Licence
 
-__LICENCE__. See [LICENSE](LICENSE).
+Apache 2.0. See [LICENSE](LICENSE).
