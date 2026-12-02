@@ -1,0 +1,15 @@
+tests/agent/test_simultaneous.sh, lane lead runs on 2 Dec 2026 (guest l4-lead-6)
+
+Without dumper-setup (CRASHDESK_NO_DUMPER_SETUP=1):
+Application counts: 2 crashes, 1 receipts, 1 lost, 0 doubled
+EXIT=1
+
+With dumper-setup:
+PASS two copies crashed in the same second
+Application queue: 2 capsules
+Application counts: 2 crashes, 2 receipts, 0 lost, 0 doubled
+EXIT=0
+
+Cause seen on the guest before the fix (both notices named one file):
+notice pid=852000 path=/data/var/dumper/pair_crasher.core stored pid=852001
+notice pid=852001 path=/data/var/dumper/pair_crasher.core stored pid=852001
