@@ -11,7 +11,7 @@ Crash reports for QNX devices in the field: the core goes home safely and become
 
 **Potential Impact.** A car, a pump or a factory controller that crashes in the field leaves a core file nobody can reach. Crash Desk sends it home as it happens and turns it into a source line: on our test machine the report was on the page a median of 700 ms after the crash. [Check it](../../evidence/film/time-to-line.txt)
 
-**Innovation & AI Creativity.** The server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds. An optional local guess names the fault kind, and plain code checks each guess against the core's facts before it is shown. With the signal and fault address hidden, so the guess must come from the source alone, it named 8 planted faults correctly and missed only the bad free. [Check it](../../server/ai/test-live.txt)
+**Innovation & AI Creativity.** The new part is the core reader: the server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds with no debugger. An optional local guess names the fault kind, but the signal and fault address already give that on most crashes, so the guess is a demonstration, not the reason to use Crash Desk. With the signal and fault address hidden, it named 8 of our own planted faults correctly; its one miss, a bad free, got past the plain code checker. [Check it](../../server/ai/test-live.txt)
 
 ## In short
 
