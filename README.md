@@ -56,6 +56,7 @@ crashdesk serve
 - Tested on QNX 8.0 in QEMU on x86_64. The Arm build is not tested.
 - The crashes are our own sample programs with planted faults.
 - The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) passed 4 of 5 runs. One early run failed with no log kept, and the test now records the failing line.
+- A crash inside a system library resolves to your own source line only after that library is pushed to the symbol store once per image. See [device setup](docs/DEVICE-SETUP.md).
 - QNX's dump service names cores by process name. Two crashes of the same program at the same moment need `dumper` started with `-I`. See [device setup](docs/DEVICE-SETUP.md).
 - Full mode can carry private bytes from the program's memory. Trace mode keeps only registers and addresses, and only listed processes are collected.
 - The page is served over plain HTTP on the local machine in our tests. A deployed server needs HTTPS.

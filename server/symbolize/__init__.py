@@ -2,6 +2,7 @@
 """Index build files and fill the shared crash report with named frames."""
 from contextlib import ExitStack
 from dataclasses import dataclass
+from types import SimpleNamespace
 from functools import cached_property
 from pathlib import Path
 
@@ -69,6 +70,26 @@ def _function_name(unit, pc):
     return None
 
 
+def _frames_from_file(elfs, base):
+    """Map a stored image that has no frame sections, as device images often are.
+
+    The loadable segments still hold the frame table that PT_GNU_EH_FRAME points to.
+    Laid out at the module base, they read like the module's pages in a dump.
+    """
+    for elf in elfs:
+        if elf.get_section_by_name(".eh_frame") or elf.get_section_by_name(".debug_frame"):
+            return None
+    for elf in elfs:
+        try:
+            bias = base if elf.header.e_type == "ET_DYN" else 0
+            regions = [SimpleNamespace(address=bias + segment["p_vaddr"], data=segment.data())
+                       for segment in elf.iter_segments(type="PT_LOAD") if segment["p_filesz"]]
+            return MappedImage(SavedMemory(regions), base)
+        except (ValueError, *_DEBUG_ERRORS):
+            continue
+    return None
+
+
 class _LoadedModule:
     def __init__(self, module, elfs, memory):
         self.module = module
@@ -78,6 +99,8 @@ class _LoadedModule:
             self.mapped = MappedImage(memory, module.base)
         except ValueError:
             pass
+        if not self.mapped:
+            self.mapped = _frames_from_file(elfs, module.base)
         if self.mapped:
             self.bias = self.mapped.bias
             self.ranges = [(start, end) for start, _, end in self.mapped.ranges]

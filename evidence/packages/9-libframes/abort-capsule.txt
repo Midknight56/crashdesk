@@ -1,0 +1,15 @@
+abort_call crash sent as a capsule (stacks only), read on the host, 3 Dec 2026.
+Store: the abort_call binary plus libc.so.6 copied from the guest's /proc/boot (that file keeps only 4 sections; its PT_GNU_EH_FRAME segment is intact).
+
+Before the fix (the frame table was looked up in sections only):
+0x57cbb9b07a libc.so.6  symbols missing for /proc/boot/libc.so.6 (build ID 1607a2e1141bd8b7393932756daab012)
+(walk stops here; the page said "Source line unavailable")
+
+After the fix (frame table read from the loadable segments):
+0x57cbb9b07a libc.so.6  symbols missing for /proc/boot/libc.so.6
+0x57cbb836cd libc.so.6  symbols missing for /proc/boot/libc.so.6
+0x428e36274a stop_request abort_call.c 5
+0x428e362753 main abort_call.c 10
+0x428e3626e6 _start crt1.S 90
+
+Host tests with the fix: 57 passed, 3 skipped. New test without the fix: 1 failed, 15 passed.
