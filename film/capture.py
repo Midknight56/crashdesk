@@ -88,7 +88,7 @@ def copy_core(qvm, vm, work, name):
 
 
 def ci(work, take):
-    command = """+set -e
+    command = """set -e
 crashdesk ci --fail-on-new --database baseline.db known.core
 echo "exit status $?"
 sleep 2
