@@ -1,0 +1,10 @@
+Settings test on a fresh QEMU guest (crashdesk-g71), 3 Dec 2026, 10 active guests on the PC at start.
+Command: CRASHDESK_VM=<new machine name> bash tests/target/test_settings.sh
+
+PASS default: mode=trace
+PASS write mode=full: status shows mode=full
+PASS bad value refused: mode=fast rejected, mode still full
+PASS write mode=trace: status shows mode=trace
+PASS ordinary user refused: mode still trace
+PASS only the owner may write: crw-r--r--
+Settings test passed
