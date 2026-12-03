@@ -5,9 +5,9 @@ Crash reports for QNX devices in the field: the core goes home safely and become
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The device service registers with the QNX dump service, packs each finished core with its notes, modules and log tail, and keeps it in a disk queue until the server has it. The host reads QNX cores with no debugger: signal, thread count and fault address matched the debugger in all 12 checks. [Check it](../../evidence/gate/gate-2026-12-03.md)
+**Technological Implementation.** The device service registers with the QNX dump service, packs each finished core with its notes, modules and log tail, and keeps it in a disk queue until the server has it. The host reads QNX cores with no debugger: signal, thread count and fault address matched the debugger in all 12 checks. [Check it](../../evidence/gate/gate-2026-12-03b.md)
 
-**Design.** One page per cause: the fault in plain words, the source line in context, each thread's call chain, the log tail, the loaded modules, every receipt and a debugger command ready to copy. Our crashes from the guest fell into 9 groups, one per planted fault. [Check it](../../evidence/gate/gate-2026-12-03.md)
+**Design.** One page per cause: the fault in plain words, the source line in context, each thread's call chain, the log tail, the loaded modules, every receipt and a debugger command ready to copy. Our crashes from the guest fell into 9 groups, one per planted fault. [Check it](../../evidence/gate/gate-2026-12-03b.md)
 
 **Potential Impact.** The user is a support engineer for a QNX device in the field, such as a car's seat controller or a hospital infusion pump. When a program on it crashes, the core file stays on a device nobody can reach, so today a technician goes out or the device comes back, often before anyone knows the cause. Crash Desk sends the crash home as it happens and turns it into a source line: on our test machine the report was on the page a median of 700 ms after the crash. [Check it](../../evidence/film/time-to-line.txt)
 
