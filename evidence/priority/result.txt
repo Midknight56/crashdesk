@@ -1,0 +1,59 @@
+crashd under full CPU load, run 1 of 1. Method: METHOD.md in this folder (commit caf55b9, lock rule moved to the timed step in 29aea67).
+Code measured: commit 29aea67. Test machine crashdesk-g91, a QEMU machine with 2 CPUs, 3 Dec 2026, 11:24 AM to 11:58 AM.
+Active test machines on the PC: 1 at boot, 7 at the start of the timed step, 8 at its end.
+These are times of our crashd's own work on a QEMU machine. They are not a timing of QNX.
+
+Result (pass rule: 10 of 10 above the load, 0 of 10 below it): PASS
+| Condition | Captured | Median time | Slowest |
+| No load, crashd at priority 12 | 10 of 10 | 22.0 ms (22008 us) | 60.4 ms (60436 us) |
+| 2 busy loops at priority 9, crashd at priority 12 | 10 of 10 | 19.0 ms (18986 us, 9 readings) | 22.1 ms (22088 us) |
+| 2 busy loops at priority 9, crashd at priority 8 | 0 of 10 within 20 s | none | none |
+
+One reading is not a time. Under load, crash 1 read 0 us. crashd puts the report in its queue a
+moment before it stores its time, and our helper read the time in that gap, before crashd had
+stored any value. The capture itself happened (the queue count rose). The median above leaves
+that 0 out; the summary line printed by the run below counted it and printed 18738 us. No other
+reading repeats the one before it, so no other reading came from that gap. The helper now waits
+for a new value (tests/target/crashtime.c). We did not run the test again: the method says once.
+
+Full output of the run:
+active test machines at start of the timed step: 7
+active test machines at end of the timed step: 8
+cpus 2
+quiet-p12 crash 1: captured last_capture_us=60436
+quiet-p12 crash 2: captured last_capture_us=22897
+quiet-p12 crash 3: captured last_capture_us=20954
+quiet-p12 crash 4: captured last_capture_us=24211
+quiet-p12 crash 5: captured last_capture_us=20431
+quiet-p12 crash 6: captured last_capture_us=22783
+quiet-p12 crash 7: captured last_capture_us=21234
+quiet-p12 crash 8: captured last_capture_us=20558
+quiet-p12 crash 9: captured last_capture_us=29064
+quiet-p12 crash 10: captured last_capture_us=20060
+load-p12 crash 1: captured last_capture_us=0
+load-p12 crash 2: captured last_capture_us=18986
+load-p12 crash 3: captured last_capture_us=18428
+load-p12 crash 4: captured last_capture_us=19299
+load-p12 crash 5: captured last_capture_us=19223
+load-p12 crash 6: captured last_capture_us=19533
+load-p12 crash 7: captured last_capture_us=18404
+load-p12 crash 8: captured last_capture_us=22088
+load-p12 crash 9: captured last_capture_us=18490
+load-p12 crash 10: captured last_capture_us=17165
+load-p8 crash 1: not captured in 20 s
+load-p8 crash 2: not captured in 20 s
+load-p8 crash 3: not captured in 20 s
+load-p8 crash 4: not captured in 20 s
+load-p8 crash 5: not captured in 20 s
+load-p8 crash 6: not captured in 20 s
+load-p8 crash 7: not captured in 20 s
+load-p8 crash 8: not captured in 20 s
+load-p8 crash 9: not captured in 20 s
+load-p8 crash 10: not captured in 20 s
+quiet-p12: 10 of 10 captured, median 22008 us, slowest 60436 us
+load-p12: 10 of 10 captured, median 18738 us, slowest 22088 us
+load-p8: 0 of 10 captured within 20 s
+PASS crashd above the load captured 10 of 10 under full CPU load (median 18738 us); below the load it captured 0
+rc=0
+minutes=34
+end Thu Dec  3 11:58:50 -05 2026

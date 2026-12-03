@@ -36,6 +36,7 @@ int main(int argc, char **argv)
         return 2;
     const char *program = argv[1];
     int priority = atoi(argv[2]), count = atoi(argv[3]), timeout = atoi(argv[4]);
+    long last = -1;
     for (int i = 1; i <= count; ++i) {
         long before = status_value("queue_items");
         if (before < 0) {
@@ -65,8 +66,17 @@ int main(int argc, char **argv)
             nanosleep(&pause, NULL);
             after = status_value("queue_items");
         }
+        /* crashd queues the report a moment before it stores its time, so wait up to 1 s
+         * for a new value. Run 1 of 3 Dec read 0 once because this wait was missing. */
+        long micros = status_value("last_capture_us");
+        for (int r = 0; after > before && r < 100 && (micros <= 0 || micros == last); ++r) {
+            nanosleep(&pause, NULL);
+            micros = status_value("last_capture_us");
+        }
         if (after > before)
-            printf("crash %d: captured last_capture_us=%ld\n", i, status_value("last_capture_us"));
+            last = micros;
+        if (after > before)
+            printf("crash %d: captured last_capture_us=%ld\n", i, micros);
         else
             printf("crash %d: not captured in %d s\n", i, timeout);
         fflush(stdout);

@@ -71,12 +71,12 @@ cat "$work/out.txt"
 
 summary() {
     awk -v name="$1" '
-        $1 == name && /captured last_capture_us=/ { split($NF, kv, "="); v[++n] = kv[2] }
+        $1 == name && /captured last_capture_us=/ { split($NF, kv, "="); c++; if (kv[2] > 0) v[++n] = kv[2] }
         $1 == name && /not captured/ { missed++ }
         END {
             for (i = 1; i <= n; i++) for (j = i + 1; j <= n; j++) if (v[j] < v[i]) { t = v[i]; v[i] = v[j]; v[j] = t }
             median = n ? (n % 2 ? v[(n + 1) / 2] : (v[n / 2] + v[n / 2 + 1]) / 2) : 0
-            printf "%d %d %d %d\n", n, missed + 0, median, n ? v[n] : 0
+            printf "%d %d %d %d\n", c + 0, missed + 0, median, n ? v[n] : 0
         }' "$work/out.txt"
 }
 read -r q_n q_miss q_med q_max < <(summary quiet-p12)

@@ -48,6 +48,7 @@ crashdesk serve
 | Device to server, the receipt shows `null_write.c:5` | [receipt](evidence/packages/9-E/T4-main.txt) |
 | Two crashes at once give two reports | [receipt](evidence/packages/9-D2/simultaneous.txt) |
 | Reports kept through a reboot, a full disk and a one hour network cut: after the test was changed to wait for the guest login, 10 of 10 runs passed (0 lost, 0 doubled); the first series before that change was 7 of 10, with 3 stopped before the count | [second series](evidence/T5-x10/README.txt), [first series](evidence/history/T5-x10-first-series/README.txt) |
+| With 2 busy loops filling both CPUs of our QEMU test machine, crashd at priority 12 (above the loops) captured 10 of 10 crashes, median 19.0 ms of its own work; at priority 8 (below them) it captured 0 of 10 within 20 s. One run, 7 test machines on the PC at its start; times are our code on QEMU, not a QNX timing | [result](evidence/priority/result.txt), [method](evidence/priority/METHOD.md) |
 | Continuous integration flags only new causes | [receipt](evidence/gate/gate-2026-12-03b.md) (T6) |
 | Optional guess, signal and fault address hidden: fault kind right 8/9; with full facts the checker rejected 1 wrong guess | [receipt](server/ai/test-live.txt) |
 
