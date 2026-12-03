@@ -1,0 +1,13 @@
+Seconds from a crash on the QEMU test machine to its report, grouped by source line, on the page (our agent and server; the clock starts when the exit status reaches the host).
+Active QEMU guests on the PC during the take: 9 at start, 9 at end. 3 Dec 2026.
+crash 1: 0.5 s
+crash 2: 0.7 s
+crash 3: 0.7 s
+crash 4: 0.3 s
+crash 5: 0.7 s
+crash 6: 0.7 s
+crash 7: 0.7 s
+crash 8: 0.9 s
+crash 9: 0.7 s
+crash 10: 1.0 s
+median 0.7 s, slowest 1.0 s, 10 crashes
