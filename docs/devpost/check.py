@@ -26,7 +26,8 @@ FIELDS = (
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 CRITERION = re.compile(r"^\*\*(.+?)\.\*\* (.+)$", re.MULTILINE)
 URL = re.compile(r"\bhttps?://[^\s<>)\]]+")
-BANNED = re.compile(r"\b(?:a[i]|models?|agents?|workers?|lanes?|co[d]ex|clau[d]e|chatg[p]t)\b", re.I)
+# "AI", "model" and "agent" may describe the product. Tool and vendor names and our process words may not.
+BANNED = re.compile(r"\b(?:workers?|lanes?|leads?|co[d]ex|clau[d]e|chatg[p]t)\b", re.I)
 OPENING_BANNED = re.compile(r"\b(?:simulated|sample|fake|test\s+data)\b", re.I)
 WORD_DASH = re.compile(r"[^\W\d_][\-\u2010-\u2015][^\W\d_]")
 

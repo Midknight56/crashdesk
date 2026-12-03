@@ -5,13 +5,13 @@ Crash reports for QNX devices in the field: the core goes home safely and become
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The device service registers with the QNX dump service, packs each finished core with its notes, modules and log tail, and keeps it in a disk queue until the server has it. The host reads QNX cores with no debugger: signal, thread count and fault address matched the debugger in all 12 checks. [Check it](../../evidence/gate/gate-2026-12-03c.md)
+**Technological Implementation.** The device agent registers with the QNX dump service, packs each finished core with its notes, modules and log tail, and keeps it in a disk queue until the server has it. The host reads QNX cores with no debugger: signal, thread count and fault address matched the debugger in all 12 checks. [Check it](../../evidence/gate/gate-2026-12-03c.md)
 
 **Design.** One page per cause: the fault in plain words, the source line in context, each thread's call chain, the log tail, the loaded modules, every receipt and a debugger command ready to copy. Our crashes from the guest fell into 9 groups, one per planted fault. [Check it](../../evidence/gate/gate-2026-12-03c.md)
 
 **Potential Impact.** The user is a support engineer for a QNX device in the field, such as a car's seat controller or a hospital infusion pump. When a program on it crashes, the core file stays on a device nobody can reach, so today a technician goes out or the device comes back, often before anyone knows the cause. Crash Desk sends the crash home as it happens and turns it into a source line: on our test machine the report was on the page a median of 700 ms after the crash. [Check it](../../evidence/film/time-to-line.txt)
 
-**Innovation & AI Creativity.** The new part is the core reader: the server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds with no debugger. An optional local guess names the fault kind, but the signal and fault address already give that on most crashes, so the guess is a demonstration, not the reason to use Crash Desk. With the signal and fault address hidden, it named 8 of our own planted faults correctly; its one miss, a bad free, got past the plain code checker. [Check it](../../server/ai/test-live.txt)
+**Innovation & AI Creativity.** The new part is the core reader: the server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds with no debugger. An optional local AI model guesses the fault kind, but the signal and fault address already give that on most crashes, so the guess is a demonstration, not the reason to use Crash Desk. With the signal and fault address hidden, it named 8 of our own planted faults correctly; its one miss, a bad free, got past the plain code checker. [Check it](../../server/ai/test-live.txt)
 
 ## In short
 
@@ -19,11 +19,11 @@ When a program on a QNX 8.0 device crashes, Crash Desk gets the core from the du
 
 ## What it does
 
-The device service watches for finished cores, keeps only the processes on its list, and queues each report on disk with a key made once per crash. It uploads each report until the server confirms it, so a retry never makes a second report. The server groups reports by cause and shows one page per group. A command for continuous integration fails a build only when a new cause appears. [README](../../README.md)
+The device agent watches for finished cores, keeps only the processes on its list, and queues each report on disk with a key made once per crash. It uploads each report until the server confirms it, so a retry never makes a second report. The server groups reports by cause and shows one page per group. A command for continuous integration fails a build only when a new cause appears. [README](../../README.md)
 
 ## How it was built
 
-The device side is C. It registers for a pulse from the dump service, reads the finished core, writes a capsule (a ZIP with the raw QNX notes, stack windows, modules with build IDs and the log tail), and serves status and settings through a resource manager at `/dev/crashdesk`. [Device service](../../agent/qnx/main.c) · [Capsule format](../../docs/CAPSULE.md)
+The device side is C. It registers for a pulse from the dump service, reads the finished core, writes a capsule (a ZIP with the raw QNX notes, stack windows, modules with build IDs and the log tail), and serves status and settings through a resource manager at `/dev/crashdesk`. [Device agent](../../agent/qnx/main.c) · [Capsule format](../../docs/CAPSULE.md)
 
 The server is Python. It reads QNX ELF notes directly, finds debug data by build ID, walks the stack with call frame rules, groups crashes and serves the page. [Core reader](../../server/corefile/__init__.py) · [Page](../../server/web/page.py)
 
