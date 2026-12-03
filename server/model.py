@@ -51,6 +51,9 @@ class Crash:
     log_tail: str = ""
     device_id: str | None = None
     crash_id: str | None = None
+    signal_code: int | None = None
+    stack_low: int | None = None
+    stack_high: int | None = None
 
     @property
     def idempotency_key(self) -> str | None:

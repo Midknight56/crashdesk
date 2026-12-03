@@ -1,68 +1,103 @@
-FFFFFFFFs                                                                [100%]
+...........FFFFFFFFFFFFFFFFs                                             [100%]
 =================================== FAILURES ===================================
-________________ test_optional_guess_keeps_page_and_crash_facts ________________
-tests/host/test_note.py:84: in test_optional_guess_keeps_page_and_crash_facts
-    assert explain(crash, excerpt) is None
-           ^^^^^^^^^^^^^^^^^^^^^^^
-server/ai/__init__.py:8: in explain
-    raise NotImplementedError
-E   NotImplementedError
-_______________ test_bad_provider_reply_leaves_report_open[503-] _______________
-tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
-    assert explain(crash, "") is None
-           ^^^^^^^^^^^^^^^^^^
-server/ai/__init__.py:8: in explain
-    raise NotImplementedError
-E   NotImplementedError
-______________ test_bad_provider_reply_leaves_report_open[200-{] _______________
-tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
-    assert explain(crash, "") is None
-           ^^^^^^^^^^^^^^^^^^
-server/ai/__init__.py:8: in explain
-    raise NotImplementedError
-E   NotImplementedError
-_______ test_bad_provider_reply_leaves_report_open[200-{"response": []}] _______
-tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
-    assert explain(crash, "") is None
-           ^^^^^^^^^^^^^^^^^^
-server/ai/__init__.py:8: in explain
-    raise NotImplementedError
-E   NotImplementedError
-_ test_bad_provider_reply_leaves_report_open[200-{"response": "  ", "done": true}] _
-tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
-    assert explain(crash, "") is None
-           ^^^^^^^^^^^^^^^^^^
-server/ai/__init__.py:8: in explain
-    raise NotImplementedError
-E   NotImplementedError
-_ test_bad_provider_reply_leaves_report_open[200-{"response": "partial", "done": false}] _
-tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
-    assert explain(crash, "") is None
-           ^^^^^^^^^^^^^^^^^^
-server/ai/__init__.py:8: in explain
-    raise NotImplementedError
-E   NotImplementedError
-____________ test_bad_provider_reply_leaves_report_open[200-body5] _____________
-tests/host/test_note.py:121: in test_bad_provider_reply_leaves_report_open
-    assert explain(crash, "") is None
-           ^^^^^^^^^^^^^^^^^^
-server/ai/__init__.py:8: in explain
-    raise NotImplementedError
-E   NotImplementedError
-_________________________ test_invalid_port_is_ignored _________________________
-tests/host/test_note.py:128: in test_invalid_port_is_ignored
-    assert explain(crash, "") is None
-           ^^^^^^^^^^^^^^^^^^
-server/ai/__init__.py:8: in explain
-    raise NotImplementedError
-E   NotImplementedError
+_______________________________ test_fixed_kinds _______________________________
+tests/host/test_note.py:177: in test_fixed_kinds
+    assert set(ai.KINDS) == set(CASES)
+               ^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'KINDS'
+_______________ test_checker_on_saved_cores[null_pointer-names0] _______________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+_______________ test_checker_on_saved_cores[bad_address-names1] ________________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+______________ test_checker_on_saved_cores[stack_overflow-names2] ______________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+______________ test_checker_on_saved_cores[divide_by_zero-names3] ______________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+__________________ test_checker_on_saved_cores[abort-names4] ___________________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+_________________ test_checker_on_saved_cores[bad_free-names5] _________________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+____________ test_checker_on_saved_cores[uncaught_exception-names6] ____________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+_______________ test_checker_on_saved_cores[signal_sent-names7] ________________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+__________________ test_checker_on_saved_cores[other-names8] ___________________
+tests/host/test_note.py:185: in test_checker_on_saved_cores
+    ok, reason = ai.check_guess(crash, kind)
+                 ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
+______________________ test_wrong_reply_keeps_page_plain _______________________
+tests/host/test_note.py:199: in test_wrong_reply_keeps_page_plain
+    assert "Optional guess" not in page
+E   assert 'Optional guess' not in '<!doctype h...body></html>'
+E
+E     'Optional guess' is contained here:
+E       uess"><h2>Optional guess</h2><p>Guess: divide_by_zero. The divisor was zero.</p></aside></div></div></main></body></html>
+E     ?           ++++++++++++++
+_______ test_hidden_request_has_only_source_and_call_names[kill_signal] ________
+tests/host/test_note.py:228: in test_hidden_request_has_only_source_and_call_names
+    ai.request_guess(crash, excerpt, level="hidden")
+    ^^^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'request_guess'
+_______ test_hidden_request_has_only_source_and_call_names[divide_zero] ________
+tests/host/test_note.py:228: in test_hidden_request_has_only_source_and_call_names
+    ai.request_guess(crash, excerpt, level="hidden")
+    ^^^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'request_guess'
+__________ test_capsule_keeps_checker_facts[kill_signal-signal_sent] ___________
+tests/host/test_note.py:259: in test_capsule_keeps_checker_facts
+    assert saved.signal_code == raw.signal_code and raw.signal_code is not None
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'Crash' object has no attribute 'signal_code'
+_______ test_capsule_keeps_checker_facts[stack_overflow-stack_overflow] ________
+tests/host/test_note.py:259: in test_capsule_keeps_checker_facts
+    assert saved.signal_code == raw.signal_code and raw.signal_code is not None
+           ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'Crash' object has no attribute 'signal_code'
+________________ test_unknown_facts_do_not_reject_legacy_report ________________
+tests/host/test_note.py:269: in test_unknown_facts_do_not_reject_legacy_report
+    assert ai.check_guess(crash, "signal_sent")[0]
+           ^^^^^^^^^^^^^^
+E   AttributeError: module 'server.ai' has no attribute 'check_guess'
 =========================== short test summary info ============================
-FAILED tests/host/test_note.py::test_optional_guess_keeps_page_and_crash_facts
-FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[503-]
-FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-{]
-FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-{"response": []}]
-FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-{"response": "  ", "done": true}]
-FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-{"response": "partial", "done": false}]
-FAILED tests/host/test_note.py::test_bad_provider_reply_leaves_report_open[200-body5]
-FAILED tests/host/test_note.py::test_invalid_port_is_ignored - NotImplemented...
-8 failed, 1 skipped in 3.97s
+FAILED tests/host/test_note.py::test_fixed_kinds - AttributeError: module 'se...
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[null_pointer-names0]
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[bad_address-names1]
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[stack_overflow-names2]
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[divide_by_zero-names3]
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[abort-names4] - A...
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[bad_free-names5]
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[uncaught_exception-names6]
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[signal_sent-names7]
+FAILED tests/host/test_note.py::test_checker_on_saved_cores[other-names8] - A...
+FAILED tests/host/test_note.py::test_wrong_reply_keeps_page_plain - assert 'O...
+FAILED tests/host/test_note.py::test_hidden_request_has_only_source_and_call_names[kill_signal]
+FAILED tests/host/test_note.py::test_hidden_request_has_only_source_and_call_names[divide_zero]
+FAILED tests/host/test_note.py::test_capsule_keeps_checker_facts[kill_signal-signal_sent]
+FAILED tests/host/test_note.py::test_capsule_keeps_checker_facts[stack_overflow-stack_overflow]
+FAILED tests/host/test_note.py::test_unknown_facts_do_not_reject_legacy_report
+16 failed, 11 passed, 1 skipped in 7.89s

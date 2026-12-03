@@ -1,6 +1,7 @@
 [
   {
     "name": "null_write",
+    "kind": "null_pointer",
     "function": "null_store",
     "file": "null_write.c",
     "line": 5,
@@ -8,6 +9,7 @@
   },
   {
     "name": "stack_overflow",
+    "kind": "stack_overflow",
     "function": "exhaust_stack",
     "file": "stack_overflow.c",
     "line": 3,
@@ -15,6 +17,7 @@
   },
   {
     "name": "abort_call",
+    "kind": "abort",
     "function": "stop_request",
     "file": "abort_call.c",
     "line": 5,
@@ -22,6 +25,7 @@
   },
   {
     "name": "bad_free",
+    "kind": "bad_free",
     "function": "release_invalid",
     "file": "bad_free.c",
     "line": 7,
@@ -29,6 +33,7 @@
   },
   {
     "name": "divide_zero",
+    "kind": "divide_by_zero",
     "function": "divide_sample",
     "file": "divide_zero.c",
     "line": 8,
@@ -36,6 +41,7 @@
   },
   {
     "name": "second_thread",
+    "kind": "null_pointer",
     "function": "worker_store",
     "file": "second_thread.c",
     "line": 8,
@@ -43,6 +49,7 @@
   },
   {
     "name": "shared_library",
+    "kind": "null_pointer",
     "function": "library_store",
     "file": "fixture_library.c",
     "line": 5,
@@ -50,6 +57,7 @@
   },
   {
     "name": "cpp_throw",
+    "kind": "uncaught_exception",
     "function": "throw_sample",
     "file": "cpp_throw.cpp",
     "line": 4,
@@ -57,6 +65,7 @@
   },
   {
     "name": "kill_signal",
+    "kind": "signal_sent",
     "function": "send_quit",
     "file": "kill_signal.c",
     "line": 7,
