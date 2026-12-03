@@ -153,3 +153,23 @@ def test_resolve_saved_trace_without_stack(fixtures, store):
     symbolize(crash, store)
     assert [frame.pc for frame in thread.frames] == [*pcs, 0x123]
     assert [frame.function for frame in thread.frames] == ["library_store", "main", "_start", None]
+
+
+def test_frame_table_from_segments_when_sections_are_gone(fixtures):
+    """Device images keep PT_GNU_EH_FRAME but often drop the section headers."""
+    from unittest.mock import patch
+
+    from server.symbolize import _frames_from_file
+
+    crash = read_core(fixtures / "null_write.core")
+    module = next(module for module in crash.modules if Path(module.path).name == "null_write")
+    pc = next(thread for thread in crash.threads if thread.tid == crash.fault_tid).registers.pc
+    with (fixtures / "null_write").open("rb") as stream:
+        elf = ELFFile(stream)
+        assert _frames_from_file([elf], module.base) is None  # a normal image keeps its own path
+        with patch.object(ELFFile, "get_section_by_name", return_value=None):
+            mapped = _frames_from_file([elf], module.base)
+        assert mapped is not None
+        relative = pc - mapped.bias
+        assert any(entry["initial_location"] <= relative < entry["initial_location"] + entry["address_range"]
+                   for entry in mapped.frames())
