@@ -69,6 +69,7 @@ N/A
 - 0:04 Seconds later its report is on the page.
 - 0:08 The report shows line 5, the source around it and the threads.
 - 0:15 Crash Desk was already running on the guest. This is how it starts.
+- 0:23 The report has a debugger command ready to copy.
 - 0:27 The same crash raises the count in one group.
 - 0:37 A different crash makes a second group.
 - 0:42 The continuous integration command passes the known crash and fails on the new group.
