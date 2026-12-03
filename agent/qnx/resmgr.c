@@ -9,6 +9,7 @@
 
 extern int cd_status_snapshot(const char *directory, char *text, size_t size);
 extern int cd_start_workers(void);
+extern int cd_apply_setting(const char *text);
 
 struct status_read {
     iofunc_ocb_t base;
@@ -62,6 +63,30 @@ static int read_status(resmgr_context_t *context, io_read_t *message, iofunc_ocb
     return _RESMGR_NPARTS(length != 0);
 }
 
+/* Accept one setting per write, such as "mode=trace". Owner (root) only, by the node's mode bits. */
+static int write_setting(resmgr_context_t *context, io_write_t *message, iofunc_ocb_t *ocb)
+{
+    int error = iofunc_write_verify(context, message, ocb, NULL);
+    if (error)
+        return error;
+    if ((message->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE)
+        return ENOSYS;
+    size_t length = _IO_WRITE_GET_NBYTES(message);
+    char text[32];
+    if (!length || length >= sizeof(text))
+        return EINVAL;
+    if (resmgr_msgread(context, text, length, sizeof(message->i)) != (ssize_t)length)
+        return EIO;
+    text[length] = '\0';
+    if (text[length - 1] == '\n')
+        text[length - 1] = '\0';
+    error = cd_apply_setting(text);
+    if (error)
+        return error;
+    _IO_SET_WRITE_NBYTES(context, length);
+    return EOK;
+}
+
 int cd_serve_status(const char *queue_directory)
 {
     if (!queue_directory || !*queue_directory)
@@ -76,12 +101,13 @@ int cd_serve_status(const char *queue_directory)
     };
     iofunc_mount_t mount = {.funcs = &hooks};
     iofunc_attr_t attributes;
-    iofunc_attr_init(&attributes, S_IFCHR | 0444, NULL, NULL);
+    iofunc_attr_init(&attributes, S_IFCHR | 0644, NULL, NULL);
     attributes.mount = &mount;
     resmgr_connect_funcs_t connect;
     resmgr_io_funcs_t io;
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect, _RESMGR_IO_NFUNCS, &io);
     io.read = read_status;
+    io.write = write_setting;
     int id = resmgr_attach(dispatch, NULL, "/dev/crashdesk", _FTYPE_ANY, 0,
                            &connect, &io, &attributes);
     int error = id < 0 ? errno : 0;

@@ -36,6 +36,11 @@ static struct {
     .directory = "/data/var/crashdesk", .cap = 4 * CD_CAPSULE_MAX, .mode = CD_TRACE, .keep = 1
 };
 
+static enum cd_mode current_mode(void)
+{
+    return __atomic_load_n(&settings.mode, __ATOMIC_RELAXED);
+}
+
 static _Atomic int capture_error, upload_error;
 static _Atomic unsigned int excluded;
 static int prepare_staging(void);
@@ -252,10 +257,11 @@ static int stage_report(int pid, const char *path, const struct stat *st,
     int error = cd_make_key(key, sizeof(key), settings.device, id);
     if (!error && !unchanged(path, st))
         error = ESTALE;
-    if (!error && settings.mode == CD_FULL)
+    const enum cd_mode mode = current_mode();
+    if (!error && mode == CD_FULL)
         error = cd_read_log_tail(pid, log, sizeof(log));
     if (!error) {
-        const struct cd_report report = {settings.device, id, path, log, settings.mode};
+        const struct cd_report report = {settings.device, id, path, log, mode};
         error = cd_build_capsule(&report, settings.staging);
     }
     if (!error && !unchanged(path, st))
@@ -344,6 +350,20 @@ int cd_start_workers(void)
     return error;
 }
 
+/* The resource manager thread changes the mode while capture threads read it. */
+int cd_apply_setting(const char *text)
+{
+    enum cd_mode mode;
+    if (strcmp(text, "mode=full") == 0)
+        mode = CD_FULL;
+    else if (strcmp(text, "mode=trace") == 0)
+        mode = CD_TRACE;
+    else
+        return EINVAL;
+    __atomic_store_n(&settings.mode, mode, __ATOMIC_RELAXED);
+    return 0;
+}
+
 int cd_status_snapshot(const char *directory, char *text, size_t size)
 {
     uint64_t count = 0, bytes = 0;
@@ -352,7 +372,7 @@ int cd_status_snapshot(const char *directory, char *text, size_t size)
                            "version=" CD_FORMAT "\nmode=%s\nkeep_cores=%s\nqueue_cap=%" PRIu64
                            "\nqueue_items=%" PRIu64 "\nqueue_bytes=%" PRIu64
                            "\nqueue_error=%d\nlast_capture_error=%d\nlast_upload_error=%d\nexcluded=%u\n",
-                           settings.mode == CD_FULL ? "full" : "trace", settings.keep ? "yes" : "no",
+                           current_mode() == CD_FULL ? "full" : "trace", settings.keep ? "yes" : "no",
                            settings.cap, count, bytes, error, capture_error, upload_error, excluded);
     if (written < 0 || (size_t)written >= size)
         return ENOSPC;
