@@ -29,5 +29,5 @@ For each condition: crashes captured within 20 s out of 10, and the median and s
 
 - One QEMU machine on a busy PC, so the times show our code on that machine, not on real hardware.
 - The window leaves out the dump service writing the core. That is QNX's work, and we do not time it.
-- Only the timed step on the machine holds the shared timing lock (`flock /tmp/qnx-timing.lock`). It starts only at 8 or fewer active test machines. The build and the machine start run outside the lock.
+- Only the timed step on the machine holds the shared timing lock (`flock /tmp/qnx-timing.lock`). The build and the machine start run outside the lock. The test waits outside the lock for 8 or fewer active test machines, takes the lock, checks again at once, and lets the lock go if the count rose. Run 1 of 3 Dec waited for the count inside the lock; it found 7 active machines when it took the lock.
 - The run happens once. A failed or partial run is recorded and counted, not hidden.

@@ -57,12 +57,17 @@ condition load-p12 12 load
 condition load-p8 8 load
 GUEST
 "$QVM" put "$vm" "$work/crashd" "$work/null_write" "$work/crashtime" "$work/run.sh" "$guest"
-# Build and boot run outside the shared timing lock. Only the timed step holds it,
-# and it starts only at 8 or fewer active test machines.
+# Build and boot run outside the shared timing lock. Only the timed step holds it.
+# Wait outside the lock for 8 or fewer active test machines, take the lock, check again
+# at once, and let it go straight away if the count rose, so the lock never sits idle.
 active() { "$QVM" list | awk '$2 == "active"' | wc -l; }
 exec 9>/tmp/qnx-timing.lock
-flock 9
-while (( $(active) > 8 )); do sleep 30; done
+while :; do
+    while (( $(active) > 8 )); do sleep 30; done
+    flock 9
+    (( $(active) <= 8 )) && break
+    flock -u 9
+done
 echo "active test machines at start of the timed step: $(active)"
 "$QVM" sudo "$vm" "sh $guest/run.sh" </dev/null | tr -d '\r' >"$work/out.txt" || { cat "$work/out.txt" >&2; fail 'guest run failed'; }
 echo "active test machines at end of the timed step: $(active)"
