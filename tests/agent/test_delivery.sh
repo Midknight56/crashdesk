@@ -9,7 +9,7 @@ fi
 set -u
 python3 -B -c 'import server.web'
 
-vm=${CRASHDESK_VM:-l4-sol-d-7}
+vm=${CRASHDESK_VM:-crashdesk-g4}
 [[ $vm =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo 'CRASHDESK_VM must be a plain machine name' >&2; exit 2; }
 work=$(mktemp -d)
 host_pid= owns_vm=0

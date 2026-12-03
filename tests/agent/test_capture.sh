@@ -9,8 +9,8 @@ fi
 set -u
 python3 -B -c 'import server.capsule'
 
-vm=${CRASHDESK_VM:-l4-sol-d-6}
-[[ $vm =~ ^l4-sol-d-[0-9]+$ ]] || { echo 'Use a machine allocated to 9 D' >&2; exit 2; }
+vm=${CRASHDESK_VM:-crashdesk-g3}
+[[ $vm =~ ^crashdesk-g[0-9]+$ ]] || { echo 'Use a crashdesk-gN machine' >&2; exit 2; }
 build=$(mktemp -d)
 owns_vm=0
 cleanup() {

@@ -1,4 +1,4 @@
-tests/agent/test_simultaneous.sh, lane lead runs on 2 Dec 2026 (guest l4-lead-6)
+tests/agent/test_simultaneous.sh, lead runs on 2 Dec 2026 (guest crashdesk-g26)
 
 Without dumper-setup (CRASHDESK_NO_DUMPER_SETUP=1):
 Application counts: 2 crashes, 1 receipts, 1 lost, 0 doubled

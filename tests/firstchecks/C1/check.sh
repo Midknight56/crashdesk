@@ -19,7 +19,7 @@ set +u
 source ~/qnx800/qnxsdp-env.sh
 set -u
 build=$(mktemp -d)
-vm=l4-sol-d-1
+vm=crashdesk-g2
 owns_vm=0
 cleanup() {
     local status=$?

@@ -1,6 +1,6 @@
 T4 PASS try 1
 PASS lost reply and mismatched receipt preserve the queued bytes
 PASS T4: one durable receipt shows null_store at null_write.c:5
-l4-lead-4        inactive 22290 
+crashdesk-g24        inactive 22290 
 
 [exited with code 0]

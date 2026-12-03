@@ -35,7 +35,7 @@ QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
 QNX_TARGET=/home/qnx/qnx800/target/qnx
 MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
 Indexed 2 symbol file(s)
-l4-lead-17 up: ssh port 22220 (15 s)
+crashdesk-g37 up: ssh port 22220 (15 s)
 version=0.1
 mode=full
 keep_cores=yes

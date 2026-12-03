@@ -23,9 +23,8 @@
 set -u
 IMG=${QVM_IMG:-$HOME/qsti/qemu/output}
 STATE=${QVM_STATE:-$HOME/qvm}
-# HARD limits (lead, 2 Dec 2026): the environment may LOWER them for a test, never raise them. Two workers raised
-# QVM_MAX to 11 and 13 on 2 Dec while the pool was full.
-HARD_MAXVM=14; HARD_MINFREE_MB=6144; HARD_PCFREE_MB=8192   # cap 14 from 2 Dec 12:00 PM (was 10)
+# HARD limits: the environment may LOWER them for a test, never raise them.
+HARD_MAXVM=14; HARD_MINFREE_MB=6144; HARD_PCFREE_MB=8192
 MAXVM=${QVM_MAX:-$HARD_MAXVM}; [ "$MAXVM" -gt "$HARD_MAXVM" ] 2>/dev/null && MAXVM=$HARD_MAXVM
 MINFREE_MB=${QVM_MINFREE_MB:-$HARD_MINFREE_MB}; [ "$MINFREE_MB" -lt "$HARD_MINFREE_MB" ] 2>/dev/null && MINFREE_MB=$HARD_MINFREE_MB
 BASEPORT=${QVM_BASEPORT:-22200}
@@ -49,8 +48,8 @@ port_of() { cat "$STATE/$1/ssh_port" 2>/dev/null; }
 check_name() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || die "bad name '$1' (lower case letters, digits, dashes)"; }
 
 alloc_port() {  # prints the base port of a free block of 10 for machine $1. Called with the lock held.
-  # A block counts as used only while its machine is ACTIVE (lane 5 found on 2 Dec that stopped machines kept their
-  # blocks forever and the 100 blocks ran out). The ports must also be free on the host.
+  # A block counts as used only while its machine is ACTIVE, so stopped machines give their block back.
+  # The ports must also be free on the host.
   local name=$1 used="" d n p i
   for d in "$STATE"/*/; do
     n=$(basename "$d"); [ "$n" = "$name" ] && continue

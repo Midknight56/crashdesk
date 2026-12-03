@@ -1,4 +1,4 @@
-T5 alone on a fresh guest (l4-lead-11), repo tools/qvm 568cbca4, 2 Dec 2026, 62 minutes.
+T5 alone on a fresh guest (crashdesk-g31), repo tools/qvm 568cbca4, 2 Dec 2026, 62 minutes.
 rc=0 minutes=62
 PASS application queue retained 1 report after reboot
 PASS application queue volume nearly full

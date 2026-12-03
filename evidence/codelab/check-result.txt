@@ -1,1 +1,1 @@
-PASS codelab: every command ran from a fresh clone; the crash reached the page as 'null_write.c line 5' (guest l4-lead-17, 2 Dec 2026, under 1 minute after the build). Command: codelab/check.sh <new machine name>
+PASS codelab: every command ran from a fresh clone; the crash reached the page as 'null_write.c line 5' (guest crashdesk-g37, 2 Dec 2026, under 1 minute after the build). Command: codelab/check.sh <new machine name>
