@@ -41,6 +41,9 @@ int cd_upload(const char *base_url, const char *key, const char *capsule);
 /* Call the consumer for each completed dump. The path lives through the call. */
 typedef int (*cd_notice_fn)(int pid, const char *path, void *context);
 int cd_watch_notices(cd_notice_fn consume, void *context);
+int cd_open_notices(void);
+int cd_run_notices(cd_notice_fn consume, void *context);
+int cd_lock_abilities(void);
 /* Serve /dev/crashdesk until shutdown. */
 int cd_serve_status(const char *queue_directory);
 #endif

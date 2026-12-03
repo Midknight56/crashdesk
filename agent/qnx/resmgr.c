@@ -9,6 +9,7 @@
 
 extern int cd_status_snapshot(const char *directory, char *text, size_t size);
 extern int cd_start_workers(void);
+extern int cd_queue_prepare(const char *directory);
 extern int cd_apply_setting(const char *text);
 
 struct status_read {
@@ -117,6 +118,14 @@ int cd_serve_status(const char *queue_directory)
         if (!context)
             error = errno;
     }
+    /* Root work first: the queue folder, the dump service subscription and the
+     * /dev/crashdesk node above. Then every root power but file access is locked. */
+    if (!error)
+        error = cd_queue_prepare(queue_directory);
+    if (!error)
+        error = cd_open_notices();
+    if (!error)
+        error = cd_lock_abilities();
     if (!error)
         error = cd_start_workers();
     while (!error) {

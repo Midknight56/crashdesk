@@ -1,0 +1,28 @@
+Privilege, settings and delivery tests on the locked code (branch piece/9-privilege, before merge), guests crashdesk-g84 to g86, 3 Dec 2026.
+== tests/target/test_privilege.sh guest crashdesk-g84 11:11 active 2
+PASS abilities locked for root too: only prot_exec, map_fixed and network/jailroot; spawn_setuid and setuid denied
+       pid name                         
+             spawn_setuid  --L-
+                   setuid  --L-
+                prot_exec  RNL-
+                map_fixed  RNL-
+              iofunc/read  --L-
+         network/jailroot  RNL-
+                      eol  --L-
+PASS refused call: crashd: abilities locked; a call to change to another user was refused: Operation not permitted
+PASS a crash is still captured under the lock: queue_items=1, last_capture_error=0
+Privilege test passed
+rc=0 tests/target/test_privilege.sh
+== tests/target/test_settings.sh guest crashdesk-g85 11:12 active 2
+PASS default: mode=trace
+PASS write mode=full: status shows mode=full
+PASS bad value refused: mode=fast rejected, mode still full
+PASS write mode=trace: status shows mode=trace
+PASS ordinary user refused: mode still trace
+PASS only the owner may write: crw-r--r--
+Settings test passed
+rc=0 tests/target/test_settings.sh
+== tests/target/test_faults.sh --delivery guest crashdesk-g86 11:13 active 2
+Application counts: 1 crashes, 1 receipts, 0 lost, 0 doubled
+PASS 1 receipt, 1 planted source line, 1 replay
+rc=0 tests/target/test_faults.sh --delivery

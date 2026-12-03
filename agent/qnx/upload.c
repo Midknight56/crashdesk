@@ -177,8 +177,10 @@ static int send_capsule(CURL *client, const char *url, const char *key, FILE *fi
     if (!error) {
         CURLcode code = curl.perform(client);
         long status;
-        if (code != CURLE_OK)
+        if (code != CURLE_OK) {
             error = code == CURLE_OPERATION_TIMEDOUT ? ETIMEDOUT : EIO;
+            fprintf(stderr, "crashd: upload: client library code %d\n", (int)code);
+        }
         else if (curl.info(client, CURLINFO_RESPONSE_CODE, &status) != CURLE_OK)
             error = EPROTO;
         else

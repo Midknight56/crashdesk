@@ -166,5 +166,6 @@ gate_case T4 'Device to server with the source line' bash tests/target/test_faul
 gate_case T5 'No lost or doubled reports through faults' bash tests/target/test_faults.sh
 gate_case T6 'CI flags new groups only' t6
 gate_case T7 'Settings written through /dev/crashdesk' bash tests/target/test_settings.sh
+gate_case T8 'Agent locks its abilities after start-up' bash tests/target/test_privilege.sh
 printf '%s red of %s\n' "$red" "$rows"
 (( red == 0 ))

@@ -110,37 +110,82 @@ static int receive_notices(int dumper, int channel, cd_notice_fn consume, void *
     }
 }
 
+/* Registered once at start, while the agent still runs as root. */
+static struct {
+    int dumper, channel, connection, open;
+    struct sigevent event;
+} notices = {.dumper = -1, .channel = -1, .connection = -1};
+
+static void close_notices(void)
+{
+    if (notices.open)
+        devctl(notices.dumper, DCMD_DUMPER_REMOVEEVENT, NULL, 0, NULL);
+    if (notices.open)
+        MsgUnregisterEvent(&notices.event);
+    if (notices.connection >= 0)
+        ConnectDetach(notices.connection);
+    if (notices.channel >= 0)
+        ChannelDestroy(notices.channel);
+    if (notices.dumper >= 0)
+        close(notices.dumper);
+    notices.dumper = notices.channel = notices.connection = -1;
+    notices.open = 0;
+}
+
+int cd_open_notices(void)
+{
+    if (notices.open)
+        return 0;
+    int error = 0;
+    notices.dumper = open("/proc/dumper", O_RDONLY | O_CLOEXEC);
+    if (notices.dumper < 0)
+        error = errno;
+    if (!error) {
+        notices.channel = ChannelCreate(_NTO_CHF_FIXED_PRIORITY);
+        if (notices.channel < 0)
+            error = errno;
+    }
+    if (!error) {
+        notices.connection = ConnectAttach(0, 0, notices.channel, _NTO_SIDE_CHANNEL,
+                                           _NTO_COF_CLOEXEC);
+        if (notices.connection < 0)
+            error = errno;
+    }
+    if (!error) {
+        SIGEV_PULSE_INT_INIT(&notices.event, notices.connection,
+                            sched_get_priority_max(SCHED_RR), DUMP_PULSE, 0);
+        SIGEV_MAKE_UPDATEABLE(&notices.event);
+        if (MsgRegisterEvent(&notices.event, notices.dumper) < 0)
+            error = errno;
+    }
+    if (!error) {
+        error = devctl(notices.dumper, DCMD_DUMPER_NOTIFYEVENT, &notices.event,
+                       sizeof(notices.event), NULL);
+        if (error)
+            MsgUnregisterEvent(&notices.event);
+    }
+    if (error)
+        close_notices();
+    else
+        notices.open = 1;
+    return error;
+}
+
+int cd_run_notices(cd_notice_fn consume, void *context)
+{
+    if (!consume)
+        return EINVAL;
+    if (!notices.open)
+        return EBADF;
+    int error = receive_notices(notices.dumper, notices.channel, consume, context);
+    close_notices();
+    return error;
+}
+
 int cd_watch_notices(cd_notice_fn consume, void *context)
 {
     if (!consume)
         return EINVAL;
-    int dumper = open("/proc/dumper", O_RDONLY | O_CLOEXEC);
-    if (dumper < 0)
-        return errno;
-    int channel = ChannelCreate(_NTO_CHF_FIXED_PRIORITY);
-    int error = channel < 0 ? errno : 0;
-    if (!error) {
-        int connection = ConnectAttach(0, 0, channel, _NTO_SIDE_CHANNEL, _NTO_COF_CLOEXEC);
-        error = connection < 0 ? errno : 0;
-        if (!error) {
-            struct sigevent event;
-            SIGEV_PULSE_INT_INIT(&event, connection, sched_get_priority_max(SCHED_RR),
-                                DUMP_PULSE, 0);
-            SIGEV_MAKE_UPDATEABLE(&event);
-            if (MsgRegisterEvent(&event, dumper) < 0) {
-                error = errno;
-            } else {
-                error = devctl(dumper, DCMD_DUMPER_NOTIFYEVENT, &event, sizeof(event), NULL);
-                if (!error) {
-                    error = receive_notices(dumper, channel, consume, context);
-                    devctl(dumper, DCMD_DUMPER_REMOVEEVENT, NULL, 0, NULL);
-                }
-                MsgUnregisterEvent(&event);
-            }
-            ConnectDetach(connection);
-        }
-        ChannelDestroy(channel);
-    }
-    close(dumper);
-    return error;
+    int error = cd_open_notices();
+    return error ? error : cd_run_notices(consume, context);
 }

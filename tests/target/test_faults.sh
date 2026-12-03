@@ -117,7 +117,11 @@ if [[ $mode == --delivery ]]; then
     wait_ready online 20
     guest_action start "$(cat "$work/port")"
     guest_action single >"$work/pids"
-    wait_ready replayed 90
+    wait_ready replayed 90 || {
+        "$QVM" sudo "$vm" cat "$guest/agent.log" >&2 || :
+        "$QVM" ssh "$vm" cat /dev/crashdesk >&2 || :
+        exit 1
+    }
     wait_drained
     python3 -B tests/target/fault_host.py verify-delivery "$work"
     exit

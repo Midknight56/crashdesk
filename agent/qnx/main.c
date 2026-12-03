@@ -296,6 +296,8 @@ static int capture(int pid, const char *path, void *context)
         if (!error)
             error = stage_report(pid, path, &st, &identity);
         capture_error = error;
+        if (error)
+            fprintf(stderr, "crashd: capture %s: %s\n", path, strerror(error));
     }
     if (fd >= 0)
         close(fd);
@@ -304,7 +306,7 @@ static int capture(int pid, const char *path, void *context)
 
 static void *watch(void *context)
 {
-    int error = cd_watch_notices(capture, context);
+    int error = cd_run_notices(capture, context);
     fprintf(stderr, "crashd: notice listener: %s\n", strerror(error));
     exit(EXIT_FAILURE);
 }
@@ -340,9 +342,7 @@ static void *deliver(void *context)
 int cd_start_workers(void)
 {
     pthread_t thread;
-    int error = cd_queue_prepare(settings.directory);
-    if (!error)
-        error = prepare_staging();
+    int error = prepare_staging();
     if (!error)
         error = pthread_create(&thread, NULL, watch, NULL);
     if (!error)

@@ -37,3 +37,7 @@ crashdesk symbols push device-libs --store <your store>
 ```
 
 On a real device, copy the same files from your image build output instead.
+
+## What crashd may do after start-up
+
+Start `crashd` as root. It needs root once, to attach `/dev/crashdesk`, subscribe to the dump service and prepare the queue folder. Then it locks its abilities for good. It keeps root's file access, because the dump service writes each core into the home folder of the user whose program crashed. It also keeps three abilities: `prot_exec` and `map_fixed` to load the log reader and upload libraries, and `network/jailroot` to open a socket. Every other ability is denied and locked, so it cannot start or signal another process or change user. At start-up it proves the lock: a call to change to another user must be refused, or it stops. Check it with `pidin -p crashd abilities` and the line in its log. The test is `tests/target/test_privilege.sh` ([before the lock](../evidence/packages/9-privilege/before.txt), [after](../evidence/packages/9-privilege/after.txt)).
