@@ -5,7 +5,7 @@ categories: Tools & Debugging
 tags: intermediate
 platforms: QEMU, Windows (WSL)
 published: 2026-12-02
-status: draft
+status: published
 authors: Adrian Ferguson
 feedback_link: https://github.com/qnx/codelabs/issues
 
@@ -44,7 +44,7 @@ sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil python3-venv
 Clone the repo, install the server and build the device service and a program that crashes.
 
 ```bash
-git clone <repo url> crashdesk
+git clone https://github.com/Midknight56/crashdesk.git crashdesk
 cd crashdesk
 python3 -m venv .venv
 .venv/bin/python -m pip install './server[test]'

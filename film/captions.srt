@@ -1,39 +1,31 @@
 1
-00:00:00,000 --> 00:00:08,000
-Start Crash Desk on the guest and read its status.
+00:00:00,000 --> 00:00:04,000
+A program crashes on the QNX guest.
 
 2
-00:00:08,000 --> 00:00:12,000
-Run the program and read its exit status.
+00:00:04,000 --> 00:00:08,000
+Seconds later its report is on the page.
 
 3
-00:00:12,000 --> 00:00:15,000
-Here is the report list before the crash.
+00:00:08,000 --> 00:00:15,000
+The report shows line 5, the source around it and the threads.
 
 4
-00:00:15,000 --> 00:00:19,000
-The first crash reaches the report list.
+00:00:15,000 --> 00:00:23,000
+Crash Desk was already running on the guest. This is how it starts.
 
 5
-00:00:19,000 --> 00:00:26,000
-Open the report to see line 5, the source around it and the threads.
-
-6
-00:00:26,000 --> 00:00:30,000
+00:00:23,000 --> 00:00:27,000
 The report has a debugger command ready to copy.
 
-7
-00:00:30,000 --> 00:00:40,000
+6
+00:00:27,000 --> 00:00:37,000
 The same crash raises the count in one group.
 
-8
-00:00:40,000 --> 00:00:45,000
+7
+00:00:37,000 --> 00:00:42,000
 A different crash makes a second group.
 
-9
-00:00:45,000 --> 00:00:55,000
-The known crash passes. The new group returns exit status 1.
-
-10
-00:00:55,000 --> 00:01:00,000
-Crash Desk check results from 2 December.
+8
+00:00:42,000 --> 00:00:55,000
+In CI the known crash passes. The new group returns exit status 1.

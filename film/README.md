@@ -25,6 +25,6 @@ tools/qvm list
 git status --short -- film evidence/film
 ```
 
-The capture owns one guest and stops it on exit. It saves the empty report list before the crash, then shows that view after the terminal clip. The browser has no window or sound. The command text comes from timed terminal logs and keeps the words printed in the sessions. The last card uses the committed gate table.
+The capture owns one guest and stops it on exit. The film opens on the crash, its report and the source line, then shows how Crash Desk starts. The browser has no window or sound. The command text comes from timed terminal logs and keeps the words printed in the sessions.
 
-Review the full film in `D:/Projects/qnx-entries/_data/crashdesk/film/crashdesk.mp4`. Check the guest prompt, the exit status, the source and thread views, the group counts, both build check results, and the final card. The capture saves three live stills and the final text check under `evidence/film/`.
+Review the full film in `D:/Projects/qnx-entries/_data/crashdesk/film/crashdesk.mp4`. Check the guest prompt, the exit status, the source and thread views, the group counts, and both build check results in the closing CI scene. The capture saves three live stills and the final text check under `evidence/film/`.

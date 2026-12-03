@@ -85,46 +85,6 @@ def terminal(take, name, seconds):
         yield image
 
 
-def gate(path):
-    rows = {}
-    for line in path.read_text().splitlines():
-        if re.match(r"^\| (F5|T[1-7]) \|", line):
-            name, _, result, evidence = [cell.strip() for cell in line.strip("|").split("|")]
-            rows[name] = (result, evidence)
-    expected = {"F5", *(f"T{i}" for i in range(1, 8))}
-    if set(rows) != expected:
-        raise ValueError("gate table is incomplete")
-    passed = sum(result == "GREEN" for result, _ in rows.values())
-
-    def numbers(row, pattern):
-        match = re.search(pattern, rows[row][1])
-        if not match:
-            raise ValueError(f"gate evidence changed for {row}")
-        return match.groups()
-
-    crashes, groups = numbers("T3", r"(\d+) crashes, (\d+) groups")
-    lines, = numbers("T2", r"(\d+) planted source lines")
-    reports, receipts, lost, doubled = numbers("T5", r"(\d+) crashes, (\d+) receipts, (\d+) lost, (\d+) doubled")
-    notes = [
-        f"{crashes} crashes in {groups} groups",
-        f"{lines} source lines matched",
-        f"{reports} crashes, {receipts} receipts, {lost} lost, {doubled} doubled",
-    ]
-    if rows["T7"] == ("RED", "not tested"):
-        notes.append("Arm guest still to check")
-    image = Image.new("RGB", SIZE, BACKGROUND)
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((76, 116, 168, 123), fill=ACCENT)
-    draw.text((76, 155), "Crash Desk", fill=TEXT, font=font("DejaVu Sans", 64))
-    draw.text((76, 270), f"{passed} of {len(rows)} checks passed", fill=ACCENT,
-              font=font("DejaVu Sans", 58))
-    face = font("DejaVu Sans", 36)
-    for index, line in enumerate(notes):
-        draw.text((76, 395 + index * 67), line, fill=TEXT, font=face)
-    draw.text((76, 730), "2 Dec 2026", fill="#abc3d8", font=face)
-    return image
-
-
 def sequence(mode, take, root):
     def show(name, seconds):
         image = picture(take / f"{name}.png")
@@ -138,22 +98,19 @@ def sequence(mode, take, root):
             yield saved
         return
 
+    # The payoff first: the crash, its report and the source line. The setup comes after.
+    yield from terminal(take, "first", 4)
+    yield from show("arrival", 4)
+    yield from show("report", 7)
     for frame, image in enumerate(terminal(take, "start", 8)):
         if frame == 8 * FPS - 1:
             image.save(take / "terminal.png")
         yield image
-    yield from terminal(take, "first", 4)
-    yield from show("empty", 3)
-    yield from show("arrival", 4)
-    yield from show("report", 7)
     yield from show("debugger", 4)
     yield from show("count2", 5)
     yield from show("count3", 5)
     yield from show("groups", 5)
-    yield from terminal(take, "ci", 10)
-    card = gate(root / "evidence/gate/gate-2026-12-02.md")
-    for _ in range(5 * FPS):
-        yield card
+    yield from terminal(take, "ci", 13)
 
 
 def render(mode, take, root):

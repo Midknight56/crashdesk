@@ -1,1 +1,1 @@
-PASS: 480 frames checked (84 distinct), opening terminal or page text, 10 captions in range, no audio
+PASS: 440 frames checked (69 distinct), opening terminal or page text, 8 captions in range, no audio
