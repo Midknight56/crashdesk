@@ -36,8 +36,7 @@ The host uses Python 3.12. We pin pyelftools 0.33 for ELF [the executable and co
 | `tests/host/`, `tests/target/` | Host checks and guest checks. |
 | `tests/firstchecks/`, `evidence/first-checks/` | Original probes and results. |
 | `scripts/`, `Makefile` | Build, collect fixtures, boot a judge guest and run the gate. |
-| `docs/wp/` | One brief per package. |
 | External fixture folder | Full cores, matching unstripped binaries and the sample shared library. |
 | Planned codelab | A judge follows one crash from the device to a source line. |
 
-The foundation implements the format reader and the command that prints the signal and thread count. The package briefs cover collection, symbol lookup, grouping and delivery. The [handoff](docs/HANDOFF-foundation.md) gives the build and test commands.
+The foundation implements the format reader and the command that prints the signal and thread count. [BUILD.md](BUILD.md) gives the build and test commands.
