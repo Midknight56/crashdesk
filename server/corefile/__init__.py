@@ -105,7 +105,12 @@ def _read_notes(data: bytes, arch: str, *, include_modules: bool) -> Crash:
             # Other stopped threads can carry the same process signal information.
             if signal and reason in (1, 2):  # Signalled or faulted.
                 address, = unpack_from("<Q", desc, 232)
-                signals.append((tid, signal, address if code > 0 else None))
+                stack_base, = unpack_from("<Q", desc, 32)
+                stack_size, = unpack_from("<I", desc, 48)
+                has_stack = stack_base and stack_size and stack_base + stack_size <= 2**64
+                signals.append((tid, signal, address if code > 0 else None, code,
+                                stack_base if has_stack else None,
+                                stack_base + stack_size if has_stack else None))
         elif kind == 9 and threads:
             if len(desc) < 152:
                 raise ValueError("short register note")
@@ -118,8 +123,9 @@ def _read_notes(data: bytes, arch: str, *, include_modules: bool) -> Crash:
         raise ValueError("missing or inconsistent thread notes")
     if len(signals) != 1:
         raise ValueError("expected one signalled thread")
-    tid, signal, address = signals[0]
-    return Crash(arch, signal, count, tid, address, threads, modules=modules)
+    tid, signal, address, code, stack_low, stack_high = signals[0]
+    return Crash(arch, signal, count, tid, address, threads, modules=modules,
+                 signal_code=code, stack_low=stack_low, stack_high=stack_high)
 
 
 def read_notes(data: bytes, arch: str) -> Crash:
