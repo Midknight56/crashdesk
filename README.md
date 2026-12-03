@@ -30,7 +30,7 @@ export QVM_IMG=/path/to/quickstart/output
 CRASHDESK_VM=crashdesk-check ./scripts/gate.sh
 ```
 
-The gate makes its own crash files on fresh QNX test machines, stops each machine after, and prints one table. The last full run took 75 minutes with 5 test machines on the PC at the start ([gate table](evidence/gate/gate-2026-12-03c.md)), because one row cuts the network for an hour.
+The gate makes its own crash files on fresh QNX test machines running on QEMU, stops each machine after, and prints one table. The last full run took 75 minutes with 5 test machines on the PC at the start ([gate table](evidence/gate/gate-2026-12-03c.md)), because one row cuts the network for an hour.
 
 To see the page, start the server and open `http://127.0.0.1:8000`:
 
@@ -56,7 +56,7 @@ crashdesk serve
 
 - Tested on QNX 8.0 in QEMU on x86_64. The Arm build is not tested ([setup](BUILD.md)).
 - The crashes are our own sample programs with planted faults.
-- The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) first ran as a series of 10 and passed 7 of 10. The other 3 stopped before the count, when the test's own login to the guest timed out just after the network came back. We changed the test after those failures: it now waits for that login. After the change, a new series of 10 passed 10 of 10 (0 lost, 0 doubled), with up to 14 test machines on the PC. Check them: [first series](evidence/history/T5-x10-first-series/README.txt), [second series](evidence/T5-x10/README.txt).
+- The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) first ran as a series of 10 and passed 7 of 10. The other 3 stopped before the count, when the test's own login to the guest timed out just after the network came back. We changed the test after those failures: it now waits for that login. After the change, a new series of 10 passed 10 of 10 (0 lost, 0 doubled), with up to 14 QEMU test machines on the PC. Check them: [first series](evidence/history/T5-x10-first-series/README.txt), [second series](evidence/T5-x10/README.txt).
 - A crash inside a system library resolves to your own source line only after that library is pushed to the symbol store once per image. See [device setup](docs/DEVICE-SETUP.md).
 - QNX's dump service names cores by process name. Two crashes of the same program at the same moment need `dumper` started with `-I`. See [device setup](docs/DEVICE-SETUP.md).
 - Full mode can carry private bytes from the program's memory. Trace mode keeps only registers and addresses, and only listed processes are collected.

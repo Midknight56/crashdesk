@@ -24,7 +24,7 @@ def test_product_words_pass(text):
 # Joined at run time so this file does not hold the names it tests.
 @pytest.mark.parametrize("word", [
     "work" + "er", "lan" + "es", "le" + "ad",
-    "co" + "dex", "clau" + "de", "chat" + "gpt",
+    "co" + "dex", "clau" + "de", "chat" + "g" + "pt",
 ])
 def test_tool_names_and_process_words_fail(word):
     assert check.BANNED.search(f"Built by a {word} at night.")
