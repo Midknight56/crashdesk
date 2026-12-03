@@ -1,0 +1,13 @@
+By hand baseline, run 1 of 1, 3 Dec 2026, commit c51968c, on the host (no test machine started). Method and limits: METHOD.md, committed before this run. Command: scripts/by-hand-baseline.sh
+null_write: 5 steps (3 on the device side, then: ntox86_64-gdb null_write null_write.core;bt); call chain shows null_write.c:5: yes
+stack_overflow: 5 steps (3 on the device side, then: ntox86_64-gdb stack_overflow stack_overflow.core;bt); call chain shows stack_overflow.c:3: yes
+abort_call: 5 steps (3 on the device side, then: ntox86_64-gdb abort_call abort_call.core;bt); call chain shows abort_call.c:5: yes
+bad_free: 5 steps (3 on the device side, then: ntox86_64-gdb bad_free bad_free.core;bt); call chain shows bad_free.c:7: yes
+divide_zero: 5 steps (3 on the device side, then: ntox86_64-gdb divide_zero divide_zero.core;bt); call chain shows divide_zero.c:8: yes
+second_thread: 5 steps (3 on the device side, then: ntox86_64-gdb second_thread second_thread.core;bt); call chain shows second_thread.c:8: yes
+shared_library: 6 steps (3 on the device side, then: ntox86_64-gdb shared_library shared_library.core;set solib-search-path .;bt); call chain shows fixture_library.c:5: yes
+cpp_throw: 5 steps (3 on the device side, then: ntox86_64-gdb cpp_throw cpp_throw.core;bt); call chain shows cpp_throw.cpp:4: yes
+kill_signal: 5 steps (3 on the device side, then: ntox86_64-gdb kill_signal kill_signal.core;bt); call chain shows kill_signal.c:7: yes
+By hand: 46 steps for 9 crashes, source line shown in 9 of 9 call chains, plus a comparison with every earlier crash to group each one.
+Crash Desk: 0 commands per crash once the agent runs (gate row T4).
+rc=0
