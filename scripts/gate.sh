@@ -165,5 +165,6 @@ gate_case T3 'Fifty crashes in nine groups' t3
 gate_case T4 'Device to server with the source line' bash tests/target/test_faults.sh --delivery
 gate_case T5 'No lost or doubled reports through faults' bash tests/target/test_faults.sh
 gate_case T6 'CI flags new groups only' t6
+gate_case T7 'Settings written through /dev/crashdesk' bash tests/target/test_settings.sh
 printf '%s red of %s\n' "$red" "$rows"
 (( red == 0 ))
