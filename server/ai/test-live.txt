@@ -1,0 +1,25 @@
+Live score of the optional guess, 3 Dec 2026. Local model qwen3:4b-instruct-2507-q4_K_M at temperature 0. 9 sample crashes from samples/crashers/expected.json.
+full: the request holds the signal, fault address and resolved calls. hidden: only the source excerpt and call names, with the signal and fault address removed, so the model must infer.
+accepted or rejected: the plain code checker (check_guess) against the core's own facts. A rejected guess is not shown on the page.
+
+null_write full: null_pointer, accepted, planted null_pointer
+stack_overflow full: stack_overflow, accepted, planted stack_overflow
+abort_call full: abort, accepted, planted abort
+bad_free full: null_pointer, rejected, planted bad_free
+divide_zero full: divide_by_zero, accepted, planted divide_by_zero
+second_thread full: null_pointer, accepted, planted null_pointer
+shared_library full: null_pointer, accepted, planted null_pointer
+cpp_throw full: uncaught_exception, accepted, planted uncaught_exception
+kill_signal full: signal_sent, accepted, planted signal_sent
+Full: inferred right 8/9, checker rejected 1
+null_write hidden: null_pointer, accepted, planted null_pointer
+stack_overflow hidden: stack_overflow, accepted, planted stack_overflow
+abort_call hidden: abort, accepted, planted abort
+bad_free hidden: abort, accepted, planted bad_free
+divide_zero hidden: divide_by_zero, accepted, planted divide_by_zero
+second_thread hidden: null_pointer, accepted, planted null_pointer
+shared_library hidden: null_pointer, accepted, planted null_pointer
+cpp_throw hidden: uncaught_exception, accepted, planted uncaught_exception
+kill_signal hidden: signal_sent, accepted, planted signal_sent
+Hidden: inferred right 8/9, checker rejected 0
+1 passed, 27 deselected in 9.98s

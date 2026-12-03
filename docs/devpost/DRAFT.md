@@ -11,7 +11,7 @@ Crash reports for QNX devices in the field: the core goes home safely and become
 
 **Potential Impact.** A car, a pump or a factory controller that restarts in the field leaves a core file nobody can reach. Crash Desk sends it home as it happens. A crash on the guest reached the server and showed the function and line `null_write.c:5` on one receipt. [Check it](../../evidence/packages/9-E/T4-main.txt)
 
-**Innovation & AI Creativity.** The server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds. An optional local guess about the cause sits beside the facts and never replaces them; it named the right fault kind for all 9 crash types. [Check it](../../server/ai/test-after.txt)
+**Innovation & AI Creativity.** The server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds. An optional local model guesses the fault kind, and plain code checks each guess against the core's facts before it is shown. With the signal and fault address hidden from the model, it named the planted fault in 8 of 9 crashes. [Check it](../../server/ai/test-live.txt)
 
 ## In short
 
