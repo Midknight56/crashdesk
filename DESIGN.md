@@ -37,6 +37,6 @@ The host uses Python 3.12. We pin pyelftools 0.33 for ELF [the executable and co
 | `tests/firstchecks/`, `evidence/first-checks/` | Original probes and results. |
 | `scripts/`, `Makefile` | Build, collect fixtures, boot a judge guest and run the gate. |
 | External fixture folder | Full cores, matching unstripped binaries and the sample shared library. |
-| Planned codelab | A judge follows one crash from the device to a source line. |
+| `codelab/` | The codelab: a judge follows one crash from the device to a source line. |
 
 The foundation implements the format reader and the command that prints the signal and thread count. [BUILD.md](BUILD.md) gives the build and test commands.

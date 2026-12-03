@@ -13,10 +13,12 @@ log=$work/run.log
 # the clone uses this checkout, the image path and the machine name come from the caller.
 awk '/^```bash$/ {on=1; next} /^```$/ {on=0} on' "$guide" \
     | grep -v '^sudo apt install' \
-    | sed -e "s|git clone <repo url> crashdesk|git clone -q '$repo' crashdesk|" \
+    | sed -e "s|^git clone [^ ]* crashdesk$|git clone -q '$repo' crashdesk|" \
           -e "s|export QVM_IMG=/path/to/quickstart/output|export QVM_IMG='$QVM_IMG'|" \
           -e "s|lab-1|$name|g" > "$work/steps.sh"
-(cd "$work" && bash "$work/steps.sh") >"$log" 2>&1
+grep -q "^git clone -q '$repo' crashdesk$" "$work/steps.sh" \n    || { echo "FAIL codelab: the guide's clone line was not found"; exit 1; }
+# A clone must never wait for a password.
+(cd "$work" && GIT_TERMINAL_PROMPT=0 bash "$work/steps.sh") >"$log" 2>&1
 "$work/crashdesk/tools/qvm" down "$name" >/dev/null 2>&1 || true
 expect=('exit status 139' 'queue_items=0' 'null_write.c')
 at=0

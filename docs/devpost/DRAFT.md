@@ -5,9 +5,9 @@ Crash reports for QNX devices in the field: the core goes home safely and become
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The device service registers with the QNX dump service, packs each finished core with its notes, modules and log tail, and keeps it in a disk queue until the server has it. The host reads QNX cores with no debugger: signal, thread count and fault address matched the debugger in all 12 checks. [Check it](../../evidence/gate/gate-2026-12-02.md)
+**Technological Implementation.** The device service registers with the QNX dump service, packs each finished core with its notes, modules and log tail, and keeps it in a disk queue until the server has it. The host reads QNX cores with no debugger: signal, thread count and fault address matched the debugger in all 12 checks. [Check it](../../evidence/gate/gate-2026-12-03.md)
 
-**Design.** One page per cause: the fault in plain words, the source line in context, each thread's call chain, the log tail, the loaded modules, every receipt and a debugger command ready to copy. Our crashes from the guest fell into 9 groups, one per planted fault. [Check it](../../evidence/gate/gate-2026-12-02.md)
+**Design.** One page per cause: the fault in plain words, the source line in context, each thread's call chain, the log tail, the loaded modules, every receipt and a debugger command ready to copy. Our crashes from the guest fell into 9 groups, one per planted fault. [Check it](../../evidence/gate/gate-2026-12-03.md)
 
 **Potential Impact.** A car, a pump or a factory controller that crashes in the field leaves a core file nobody can reach. Crash Desk sends it home as it happens and turns it into a source line: on our test machine the report was on the page a median of 700 ms after the crash. [Check it](../../evidence/film/time-to-line.txt)
 
@@ -66,6 +66,9 @@ N/A
 ## Video guide
 
 - 0:00 A program crashes on the QNX guest.
-- 0:10 The crash arrives on the live page with its source line.
-- 0:30 More crashes of the same cause join one group.
-- 0:45 The continuous integration command flags only a new cause.
+- 0:04 Seconds later its report is on the page.
+- 0:08 The report shows line 5, the source around it and the threads.
+- 0:15 Crash Desk was already running on the guest. This is how it starts.
+- 0:27 The same crash raises the count in one group.
+- 0:37 A different crash makes a second group.
+- 0:42 The continuous integration command passes the known crash and fails on the new group.

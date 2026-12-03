@@ -32,7 +32,7 @@ export QVM_IMG=/path/to/quickstart/output
 
 3. Build the agent and the sample crashers: `./scripts/build.sh`
 4. Run every check on fresh test machines. The gate makes its own crash files, starts and stops its own machines,
-   and prints one table. It takes about 70 minutes, because one check cuts the network for an hour.
+   and prints one table. It takes about 80 minutes, because one check cuts the network for an hour.
 
    ```bash
    CRASHDESK_VM=crashdesk-check ./scripts/gate.sh
