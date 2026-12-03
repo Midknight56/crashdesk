@@ -104,6 +104,37 @@ test "$status" -eq 1
             raise ValueError(f"missing decision in command output: {text}")
 
 
+def time_to_page(page, url, qvm, vm, take, start_count, runs=10):
+    """Seconds from a crash to its report being counted on the page, which needs the source line.
+
+    The clock starts when the crashed program's exit status reaches the host. These are timings
+    of our own agent and server on a QEMU test machine.
+    """
+    seconds = []
+    for run in range(runs):
+        subprocess.run([qvm, "sudo", vm, f"sh {GUEST_DIR}/repeat.sh null_write 139"],
+                       check=True, stdout=subprocess.DEVNULL)
+        crashed = time.monotonic()
+        want = start_count + run + 1
+        while True:
+            page.goto(url, wait_until="load", timeout=10000)
+            counts = [int(m[1]) for m in re.finditer(r"\bSeen (\d+) times?\b",
+                                                      page.locator("body").inner_text())]
+            if want in counts:
+                break
+            if time.monotonic() - crashed > 60:
+                raise ValueError(f"crash {run + 1} was not on the page within 60 s")
+            time.sleep(0.2)
+        seconds.append(time.monotonic() - crashed)
+    ordered = sorted(seconds)
+    median = (ordered[runs // 2 - 1] + ordered[runs // 2]) / 2 if runs % 2 == 0 else ordered[runs // 2]
+    lines = ["Seconds from a crash on the QEMU test machine to its report, grouped by source line, "
+             "on the page (our agent and server; the clock starts when the exit status reaches the host).",
+             *(f"crash {i + 1}: {value:.1f} s" for i, value in enumerate(seconds)),
+             f"median {median:.1f} s, slowest {ordered[-1]:.1f} s, {runs} crashes"]
+    (take / "time-to-line.txt").write_text("\n".join(lines) + "\n")
+
+
 def capture(work, take, qvm, vm):
     from playwright.sync_api import sync_playwright
 
@@ -140,6 +171,7 @@ def capture(work, take, qvm, vm):
                            check=True, stdout=subprocess.DEVNULL)
             index(page, url, [1, 3], take / "groups.png")
             copy_core(qvm, vm, work, "new")
+            time_to_page(page, url, qvm, vm, take, 3)
         finally:
             browser.close()
     ci(work, take)

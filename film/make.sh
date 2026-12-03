@@ -26,7 +26,7 @@ case ${1:-live} in
         if [[ $mode == live ]]; then
             mkdir -p "$root/evidence/film"
             cp "$take/terminal.png" "$take/report.png" "$take/groups.png" \
-                "$take/word-check.txt" "$root/evidence/film/"
+                "$take/word-check.txt" "$take/time-to-line.txt" "$root/evidence/film/"
         fi
         printf 'Film: %s\nCapture and check: %s\n' "$out/crashdesk.mp4" "$take"
         ;;
