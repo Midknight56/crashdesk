@@ -7,6 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 n=${1:-10} p=${2:-3}
 QVM=${QVM:-$PWD/tools/qvm}
+python3 -c 'import elftools' 2>/dev/null || {
+    echo "Python packages missing: run the BUILD.md venv steps and source .venv/bin/activate first." >&2; exit 2; }
 out=build/T5-repeat/$(date +%Y%m%d-%H%M%S)
 mkdir -p "$out"
 guests() { "$QVM" list 2>/dev/null | awk '$2 == "active"' | wc -l; }
