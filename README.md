@@ -47,7 +47,7 @@ crashdesk serve
 | 50 crashes in 9 groups | [receipt](evidence/gate/gate-2026-12-02.md) (T3) |
 | Device to server, the receipt shows `null_write.c:5` | [receipt](evidence/packages/9-E/T4-main.txt) |
 | Two crashes at once give two reports | [receipt](evidence/packages/9-D2/simultaneous.txt) |
-| Reports kept through a reboot, a full disk and a one hour network cut (4 of 5 runs) | [receipt](evidence/packages/T5-rerun/) |
+| Reports kept through a reboot, a full disk and a one hour network cut: 7 of 10 runs green, 0 lost and 0 doubled in each; 3 stopped before the count | [receipt](evidence/history/T5-x10-first-series/README.txt) |
 | Continuous integration flags only new causes | [receipt](evidence/gate/gate-2026-12-02.md) (T6) |
 | Optional guess, signal and fault address hidden: fault kind right 8/9; with full facts the checker rejected 1 wrong guess | [receipt](server/ai/test-live.txt) |
 
@@ -55,7 +55,7 @@ crashdesk serve
 
 - Tested on QNX 8.0 in QEMU on x86_64. The Arm build is not tested ([setup](BUILD.md)).
 - The crashes are our own sample programs with planted faults.
-- The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) passed 4 of 5 runs. One early run failed with no log kept, and the test now records the failing line.
+- The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) passed 7 of 10 runs, with 0 lost and 0 doubled in each green run. The other 3 stopped before the count, when the test's own login to the guest timed out just after the network came back; the test now waits for that login, and a new series is running. Check it: [series](evidence/history/T5-x10-first-series/README.txt).
 - A crash inside a system library resolves to your own source line only after that library is pushed to the symbol store once per image. See [device setup](docs/DEVICE-SETUP.md).
 - QNX's dump service names cores by process name. Two crashes of the same program at the same moment need `dumper` started with `-I`. See [device setup](docs/DEVICE-SETUP.md).
 - Full mode can carry private bytes from the program's memory. Trace mode keeps only registers and addresses, and only listed processes are collected.
