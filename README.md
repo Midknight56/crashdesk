@@ -4,9 +4,9 @@ Crash reports for QNX 8.0 devices in the field. When a process crashes, a small 
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The device agent `crashd` registers with the QNX dump service (`/proc/dumper`) and gets a pulse when a core file is complete. It packs the raw QNX ELF notes, stack windows, loaded modules with build IDs and the process's log tail into one capsule, puts it in a disk queue and uploads it with a stable key, so a retry never makes a second report. Status and settings are at `/dev/crashdesk`, a resource manager. The host reads QNX cores and capsules with no QNX kit and no debugger: on 9 real cores from the guest, signal, thread count and fault address matched the debugger in all 12 checks, and all 9 planted source lines were found. The full gate passed 7 of 8 rows on a fresh guest; the 8th (Arm) is not tested. Check it: [agent](agent/qnx/main.c), [capsule format](docs/CAPSULE.md), [core reader](server/corefile/__init__.py), [gate table](evidence/gate/gate-2026-12-02.md).
+**Technological Implementation.** The device agent `crashd` registers with the QNX dump service (`/proc/dumper`) and gets a pulse when a core file is complete. It packs the raw QNX ELF notes, stack windows, loaded modules with build IDs and the process's log tail into one capsule, puts it in a disk queue and uploads it with a stable key, so a retry never makes a second report. Status and settings are at `/dev/crashdesk`, a resource manager. The host reads QNX cores and capsules with no QNX kit and no debugger: on 9 real cores from the guest, signal, thread count and fault address matched the debugger in all 12 checks, and all 9 planted source lines were found. The full gate passed 7 of 8 rows on a fresh guest; the 8th (Arm) is not tested. Check it: [agent](agent/qnx/main.c), [capsule format](docs/CAPSULE.md), [core reader](server/corefile/__init__.py), [gate table](evidence/gate/gate-2026-12-03.md).
 
-**Design.** One page per cause. It leads with the fault in plain words and the source line, then shows the source around the line, each thread with its call chain, the log tail, the loaded modules, every receipt, and a debugger command ready to copy. Crashes with the same cause fall into one group: 50 crashes from the guest became 9 groups, one per planted fault. A command for continuous integration fails a build only when a new cause appears. Check it: [page code](server/web/page.py), [grouping](server/group.py), [gate table](evidence/gate/gate-2026-12-02.md).
+**Design.** One page per cause. It leads with the fault in plain words and the source line, then shows the source around the line, each thread with its call chain, the log tail, the loaded modules, every receipt, and a debugger command ready to copy. Crashes with the same cause fall into one group: 50 crashes from the guest became 9 groups, one per planted fault. A command for continuous integration fails a build only when a new cause appears. Check it: [page code](server/web/page.py), [grouping](server/group.py), [gate table](evidence/gate/gate-2026-12-03.md).
 
 **Potential Impact.** QNX software runs in more than 275 million vehicles, by Counterpoint Research's count ([QNX release, 16 Dec 2025](https://finviz.com/news/254993/qnx-embedded-technology-now-powering-more-than-275-million-vehicles-on-the-road), [saved quote](docs/research/vehicle-count.md)), besides medical and factory devices. When one of those programs crashes in the field it leaves a core file on a device nobody can reach, and engineers ask for the device back or guess. Crash Desk sends each crash home as it happens, keeps it through a reboot, a full disk or a lost network, and turns it into a source line. On our QEMU test machine the report, grouped by its source line, was on the page a median 0.7 s after the crash (10 crashes, slowest 1.0 s). On QNX this works without a debugger on the device, because the dump service tells the agent the moment a core is ready. Check it: [crash to page times](evidence/film/time-to-line.txt), [delivery test](evidence/packages/9-E/T4-main.txt), [device setup](docs/DEVICE-SETUP.md).
 
@@ -30,7 +30,7 @@ export QVM_IMG=/path/to/quickstart/output
 CRASHDESK_VM=crashdesk-check ./scripts/gate.sh
 ```
 
-The gate makes its own crash files on fresh QNX test machines, stops each machine after, and prints one table. The last full run took 70 minutes ([gate table](evidence/gate/gate-2026-12-02.md)), because one row cuts the network for an hour.
+The gate makes its own crash files on fresh QNX test machines, stops each machine after, and prints one table. The last full run took 80 minutes with 11 test machines on the PC ([gate table](evidence/gate/gate-2026-12-03.md)), because one row cuts the network for an hour.
 
 To see the page, start the server and open `http://127.0.0.1:8000`:
 
@@ -42,13 +42,13 @@ crashdesk serve
 
 | Claim | Where to look |
 | --- | --- |
-| Signal, thread count and fault address match the debugger on 9 cores | [receipt](evidence/gate/gate-2026-12-02.md) (T1) |
-| 9 planted source lines found | [receipt](evidence/gate/gate-2026-12-02.md) (T2) |
-| 50 crashes in 9 groups | [receipt](evidence/gate/gate-2026-12-02.md) (T3) |
+| Signal, thread count and fault address match the debugger on 9 cores | [receipt](evidence/gate/gate-2026-12-03.md) (T1) |
+| 9 planted source lines found | [receipt](evidence/gate/gate-2026-12-03.md) (T2) |
+| 50 crashes in 9 groups | [receipt](evidence/gate/gate-2026-12-03.md) (T3) |
 | Device to server, the receipt shows `null_write.c:5` | [receipt](evidence/packages/9-E/T4-main.txt) |
 | Two crashes at once give two reports | [receipt](evidence/packages/9-D2/simultaneous.txt) |
 | Reports kept through a reboot, a full disk and a one hour network cut: 7 of 10 runs green, 0 lost and 0 doubled in each; 3 stopped before the count | [receipt](evidence/history/T5-x10-first-series/README.txt) |
-| Continuous integration flags only new causes | [receipt](evidence/gate/gate-2026-12-02.md) (T6) |
+| Continuous integration flags only new causes | [receipt](evidence/gate/gate-2026-12-03.md) (T6) |
 | Optional guess, signal and fault address hidden: fault kind right 8/9; with full facts the checker rejected 1 wrong guess | [receipt](server/ai/test-live.txt) |
 
 ## Honest limits
