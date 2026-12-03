@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:08,000
+Start Crash Desk on the guest and read its status.
+
+2
+00:00:08,000 --> 00:00:12,000
+Run the program and read its exit status.
+
+3
+00:00:12,000 --> 00:00:15,000
+Here is the report list before the crash.
+
+4
+00:00:15,000 --> 00:00:19,000
+The first crash reaches the report list.
+
+5
+00:00:19,000 --> 00:00:26,000
+Open the report to see line 5, the source around it and the threads.
+
+6
+00:00:26,000 --> 00:00:30,000
+The report has a debugger command ready to copy.
+
+7
+00:00:30,000 --> 00:00:40,000
+The same crash raises the count in one group.
+
+8
+00:00:40,000 --> 00:00:45,000
+A different crash makes a second group.
+
+9
+00:00:45,000 --> 00:00:55,000
+The known crash passes. The new group returns exit status 1.
+
+10
+00:00:55,000 --> 00:01:00,000
+Crash Desk check results from 2 December.

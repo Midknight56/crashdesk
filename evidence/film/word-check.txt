@@ -1,0 +1,9 @@
+Host proof, 2 Dec 2026
+
+Planted frame
+FAIL: forbidden word: fake (frame at 1.25 s)
+
+Host recording and saved report image
+PASS: 96 frames checked (10 distinct), opening terminal or page text, 2 captions in range, no audio
+
+Live guest capture is pending.
