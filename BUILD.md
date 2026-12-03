@@ -41,3 +41,7 @@ export QVM_IMG=/path/to/quickstart/output
 ## On a real device
 
 Start `dumper` with `-I` so every core file gets its own name. See [docs/DEVICE-SETUP.md](docs/DEVICE-SETUP.md).
+
+## Optional: the guess panel
+
+The guess panel is off by default and every gate row runs without it. To turn it on, start a local model server that accepts the [request format](https://docs.ollama.com/api/generate) on `127.0.0.1:11434` with [`qwen3:4b-instruct-2507-q4_K_M`](https://ollama.com/library/qwen3) installed, and set `CRASHDESK_LOCAL_MODEL` to that name. See [server/ai/README.md](server/ai/README.md).
