@@ -1,5 +1,5 @@
-crashd under full CPU load, run 1 of 1. Method: METHOD.md in this folder (commit caf55b9, lock rule moved to the timed step in 29aea67).
-Code measured: commit 29aea67. Test machine crashdesk-g91, a QEMU machine with 2 CPUs, 3 Dec 2026, 11:24 AM to 11:58 AM.
+crashd under full CPU load, run 1 of 1. Method: METHOD.md in this folder (commit 5f039bd, lock rule moved to the timed step in e08eff3).
+Code measured: commit e08eff3 (made as 29aea67 before a rebase onto the gate commit; the agent, test and Makefile files are the same in both). Test machine crashdesk-g91, a QEMU machine with 2 CPUs, 3 Dec 2026, 11:24 AM to 11:58 AM.
 Active test machines on the PC: 1 at boot, 7 at the start of the timed step, 8 at its end.
 These are times of our crashd's own work on a QEMU machine. They are not a timing of QNX.
 
