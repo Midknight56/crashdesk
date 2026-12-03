@@ -13,6 +13,7 @@
 #include <sys/debug.h>
 #include <sys/elf.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 extern int cd_read_log_tail(int pid, char *out, size_t size);
@@ -42,6 +43,8 @@ static enum cd_mode current_mode(void)
 }
 
 static _Atomic int capture_error, upload_error;
+/* Our own work per captured crash: notice in hand to report in the queue. */
+static _Atomic uint64_t last_capture_us;
 static _Atomic unsigned int excluded;
 static int prepare_staging(void);
 
@@ -282,6 +285,8 @@ static int capture(int pid, const char *path, void *context)
         ++excluded;
         return 0;
     }
+    struct timespec start;
+    clock_gettime(CLOCK_MONOTONIC, &start);
     int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
     struct stat st;
     struct identity identity = {0};
@@ -296,6 +301,12 @@ static int capture(int pid, const char *path, void *context)
         if (!error)
             error = stage_report(pid, path, &st, &identity);
         capture_error = error;
+        if (!error) {
+            struct timespec end;
+            clock_gettime(CLOCK_MONOTONIC, &end);
+            last_capture_us = (uint64_t)(end.tv_sec - start.tv_sec) * 1000000u +
+                              (uint64_t)((end.tv_nsec - start.tv_nsec) / 1000);
+        }
         if (error)
             fprintf(stderr, "crashd: capture %s: %s\n", path, strerror(error));
     }
@@ -371,9 +382,11 @@ int cd_status_snapshot(const char *directory, char *text, size_t size)
     int written = snprintf(text, size,
                            "version=" CD_FORMAT "\nmode=%s\nkeep_cores=%s\nqueue_cap=%" PRIu64
                            "\nqueue_items=%" PRIu64 "\nqueue_bytes=%" PRIu64
-                           "\nqueue_error=%d\nlast_capture_error=%d\nlast_upload_error=%d\nexcluded=%u\n",
+                           "\nqueue_error=%d\nlast_capture_error=%d\nlast_upload_error=%d\nexcluded=%u\n"
+                           "last_capture_us=%" PRIu64 "\n",
                            current_mode() == CD_FULL ? "full" : "trace", settings.keep ? "yes" : "no",
-                           settings.cap, count, bytes, error, capture_error, upload_error, excluded);
+                           settings.cap, count, bytes, error, capture_error, upload_error, excluded,
+                           (uint64_t)last_capture_us);
     if (written < 0 || (size_t)written >= size)
         return ENOSPC;
     size_t used = (size_t)written;
