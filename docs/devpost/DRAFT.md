@@ -33,6 +33,8 @@ Two crashes of the same program at the same moment wrote one core file, so one r
 
 A report must survive a reboot, a nearly full disk and a long network cut without being lost or sent twice. The queue keeps the exact bytes and the same key until the server answers. [Delivery test](../../evidence/packages/T5-rerun/T5-alone.txt)
 
+The first series of 10 delivery tests passed 7 of 10. The other 3 stopped before the count, when the test's own login to the guest timed out. We changed the test after those failures, so it now waits for that login. After the change, 10 of 10 runs passed (0 lost, 0 doubled). [First series](../../evidence/history/T5-x10-first-series/README.txt), [second series](../../evidence/T5-x10/README.txt)
+
 ## What we learned
 
 A report key made once, before the report is queued, is what makes retries safe: the server can tell a repeat from a new crash. Reading the QNX notes directly lets the server work with no QNX tools installed. [Capsule format](../../docs/CAPSULE.md)

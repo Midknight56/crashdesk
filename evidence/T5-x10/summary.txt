@@ -1,0 +1,11 @@
+Run 1: GREEN (active guests on the PC 5 to 13). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 2: GREEN (active guests on the PC 7 to 13). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 3: GREEN (active guests on the PC 6 to 14). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 4: GREEN (active guests on the PC 4 to 13). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 5: GREEN (active guests on the PC 3 to 6). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 6: GREEN (active guests on the PC 4 to 6). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 7: GREEN (active guests on the PC 3 to 5). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 8: GREEN (active guests on the PC 3 to 5). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 9: GREEN (active guests on the PC 2 to 5). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 10: GREEN (active guests on the PC 1 to 5). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+T5 passed 10 of 10. Most active guests during the runs: 13. Logs: build/T5-repeat/20261203-054959
