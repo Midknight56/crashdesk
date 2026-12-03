@@ -181,6 +181,11 @@ else
     echo 'Application network outage in progress'
     wait "$outage_pid" || { cat "$work/outage.log" >&2; exit 1; }
     outage_pid=
+    # The guest's network comes back a little after the host link does: wait until a login answers.
+    for (( login=0; login<24; login++ )); do
+        if "$QVM" ssh "$vm" true >/dev/null 2>&1; then break; fi
+        sleep 5
+    done
     guest_action queue >"$work/after-outage"
     cmp -s "$work/queued" "$work/after-outage"
     echo 'PASS application queue retained 3 reports through the outage'

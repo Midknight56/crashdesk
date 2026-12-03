@@ -1,0 +1,11 @@
+Run 1: GREEN (active guests on the PC 6 to 14). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 2: GREEN (active guests on the PC 7 to 14). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 3: RED (active guests on the PC 7 to 14). FAIL line 71: "$QVM" sudo "$vm" sh "$guest/fault_guest.sh" "$@" (exit 255)
+Run 4: GREEN (active guests on the PC 5 to 13). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 5: GREEN (active guests on the PC 5 to 13). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 6: RED (active guests on the PC 5 to 13). FAIL line 71: "$QVM" sudo "$vm" sh "$guest/fault_guest.sh" "$@" (exit 255)
+Run 7: GREEN (active guests on the PC 6 to 14). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 8: RED (active guests on the PC 7 to 14). FAIL line 71: "$QVM" sudo "$vm" sh "$guest/fault_guest.sh" "$@" (exit 255)
+Run 9: GREEN (active guests on the PC 7 to 14). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+Run 10: GREEN (active guests on the PC 5 to 14). Application counts: 3 crashes, 3 receipts, 0 lost, 0 doubled
+T5 passed 7 of 10. Most active guests during the runs: 13. Logs: build/T5-repeat/20261203-010441
