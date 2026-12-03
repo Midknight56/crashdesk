@@ -1,4 +1,4 @@
-﻿# Crash Desk
+# Crash Desk
 
 Crash reports for QNX 8.0 devices in the field. When a process crashes, a small agent on the device packs the core, keeps it safe on disk until the server has it, and the server shows the thread, the source line and every other crash with the same cause.
 
@@ -8,7 +8,7 @@ Crash reports for QNX 8.0 devices in the field. When a process crashes, a small 
 
 **Design.** One page per cause. It leads with the fault in plain words and the source line, then shows the source around the line, each thread with its call chain, the log tail, the loaded modules, every receipt, and a debugger command ready to copy. Crashes with the same cause fall into one group: 50 crashes from the guest became 9 groups, one per planted fault. A command for continuous integration fails a build only when a new cause appears. Check it: [page code](server/web/page.py), [grouping](server/group.py), [gate table](evidence/gate/gate-2026-12-02.md).
 
-**Potential Impact.** A car, a medical pump or a factory controller that restarts in the field leaves a core file on a device nobody can reach. Engineers then ask for the device back, or guess. Crash Desk sends each crash home as it happens, keeps it through a reboot, a full disk or a lost network, and turns it into a source line. On QNX this works without a debugger on the device, because the dump service tells the agent the moment a core is ready. Check it: [device setup](docs/DEVICE-SETUP.md), [delivery test](evidence/packages/9-E/T4-main.txt).
+**Potential Impact.** A car, a medical pump or a factory controller that restarts in the field leaves a core file on a device nobody can reach. Engineers then ask for the device back, or guess. Field faults are found late and at scale: in 2025 one carmaker recalled 1,076,138 vehicles for "a software error" that may freeze the rearview camera image ([recall 25V315](https://api.nhtsa.gov/recalls/campaignNumber?campaignNumber=25V315)). Crash Desk sends each crash home as it happens, keeps it through a reboot, a full disk or a lost network, and turns it into a source line. On QNX this works without a debugger on the device, because the dump service tells the agent the moment a core is ready. Check it: [device setup](docs/DEVICE-SETUP.md), [delivery test](evidence/packages/9-E/T4-main.txt).
 
 **Innovation & AI Creativity.** Crash Desk needs no debugger and no build tree on the machine that reads the core. It reads QNX's own note records directly and matches each module to its debug data by build ID, so one server can read cores from many builds. An optional local model writes a short, labelled guess about the cause beside the facts; it never replaces the trace. On the 9 sample crashes it named the right kind of fault 9 times. Check it: [guess test](server/ai/test-after.txt), [model note](server/ai/README.md).
 
