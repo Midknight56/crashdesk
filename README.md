@@ -30,7 +30,7 @@ export QVM_IMG=/path/to/quickstart/output
 CRASHDESK_VM=crashdesk-check ./scripts/gate.sh
 ```
 
-The gate makes its own crash files on fresh QNX test machines, stops each machine after, and prints one table. It takes about 70 minutes, because one row cuts the network for an hour.
+The gate makes its own crash files on fresh QNX test machines, stops each machine after, and prints one table. The last full run took 70 minutes ([gate table](evidence/gate/gate-2026-12-02.md)), because one row cuts the network for an hour.
 
 To see the page, start the server and open `http://127.0.0.1:8000`:
 
@@ -42,14 +42,14 @@ crashdesk serve
 
 | Claim | Where to look |
 | --- | --- |
-| Signal, thread count and fault address match the debugger on 9 cores | `evidence/gate/gate-2026-12-02.md` (T1) |
-| 9 planted source lines found | `evidence/gate/gate-2026-12-02.md` (T2) |
-| 50 crashes in 9 groups | `evidence/gate/gate-2026-12-02.md` (T3) |
-| Device to server, the receipt shows `null_write.c:5` | `evidence/packages/9-E/T4-main.txt` |
-| Two crashes at once give two reports | `evidence/packages/9-D2/simultaneous.txt` |
-| Reports kept through a reboot, a full disk and a one hour network cut (4 of 5 runs) | `evidence/packages/T5-rerun/` |
-| Continuous integration flags only new causes | `evidence/gate/gate-2026-12-02.md` (T6) |
-| The optional guess named the fault kind 9 of 9 times | `server/ai/test-after.txt` |
+| Signal, thread count and fault address match the debugger on 9 cores | [evidence/gate/gate-2026-12-02.md](evidence/gate/gate-2026-12-02.md) (T1) |
+| 9 planted source lines found | [evidence/gate/gate-2026-12-02.md](evidence/gate/gate-2026-12-02.md) (T2) |
+| 50 crashes in 9 groups | [evidence/gate/gate-2026-12-02.md](evidence/gate/gate-2026-12-02.md) (T3) |
+| Device to server, the receipt shows `null_write.c:5` | [evidence/packages/9-E/T4-main.txt](evidence/packages/9-E/T4-main.txt) |
+| Two crashes at once give two reports | [evidence/packages/9-D2/simultaneous.txt](evidence/packages/9-D2/simultaneous.txt) |
+| Reports kept through a reboot, a full disk and a one hour network cut (4 of 5 runs) | [evidence/packages/T5-rerun/](evidence/packages/T5-rerun/) |
+| Continuous integration flags only new causes | [evidence/gate/gate-2026-12-02.md](evidence/gate/gate-2026-12-02.md) (T6) |
+| Optional guess, signal and fault address hidden: fault kind right 8/9; with full facts the checker rejected 1 wrong guess | [server/ai/test-live.txt](server/ai/test-live.txt) |
 
 ## Honest limits
 

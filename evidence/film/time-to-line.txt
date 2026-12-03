@@ -10,4 +10,4 @@ crash 7: 0.7 s
 crash 8: 0.9 s
 crash 9: 0.7 s
 crash 10: 1.0 s
-median 0.7 s, slowest 1.0 s, 10 crashes
+median 0.7 s (700 ms), slowest 1.0 s, 10 crashes
