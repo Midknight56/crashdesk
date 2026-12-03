@@ -9,9 +9,9 @@ Crash reports for QNX devices in the field: the core goes home safely and become
 
 **Design.** One page per cause: the fault in plain words, the source line in context, each thread's call chain, the log tail, the loaded modules, every receipt and a debugger command ready to copy. Our crashes from the guest fell into 9 groups, one per planted fault. [Check it](../../evidence/gate/gate-2026-12-02.md)
 
-**Potential Impact.** A car, a pump or a factory controller that crashes in the field leaves a core file nobody can reach. Crash Desk sends it home as it happens and turns it into a source line: on our test machine the report was on the page a median 0.7 s after the crash. [Check it](../../evidence/film/time-to-line.txt)
+**Potential Impact.** A car, a pump or a factory controller that crashes in the field leaves a core file nobody can reach. Crash Desk sends it home as it happens and turns it into a source line: on our test machine the report was on the page a median of 700 ms after the crash. [Check it](../../evidence/film/time-to-line.txt)
 
-**Innovation & AI Creativity.** The server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds. An optional local model guesses the fault kind, and plain code checks each guess against the core's facts before it is shown. With the signal and fault address hidden from the model, it named the planted fault in 8 of 9 crashes. [Check it](../../server/ai/test-live.txt)
+**Innovation & AI Creativity.** The server reads QNX's own note records and matches each module to its debug data by build ID, so one server reads cores from many builds. An optional local guess names the fault kind, and plain code checks each guess against the core's facts before it is shown. With the signal and fault address hidden, so the guess must come from the source alone, it named 8 planted faults correctly and missed only the bad free. [Check it](../../server/ai/test-live.txt)
 
 ## In short
 
