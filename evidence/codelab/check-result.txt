@@ -1,2 +1,3 @@
-PASS codelab: every command ran from a fresh clone; the crash reached the page with null_write.c (guest crashdesk-g72, 3 Dec 2026, 2 minutes, commit bb59ddc, 0 active QEMU guests on the PC at start and 1 at end). Command: codelab/check.sh <new machine name>
+PASS codelab: every command ran from a fresh clone; the crash reached the page with null_write.c (guest crashdesk-g93, 3 Dec 2026, 1 minute, commit abf1cfd, 3 active QEMU guests on the PC at start and 4 at end). Command: codelab/check.sh <new machine name>
+Earlier pass: PASS codelab: every command ran from a fresh clone; the crash reached the page with null_write.c (guest crashdesk-g72, 3 Dec 2026, 2 minutes, commit bb59ddc, 0 active QEMU guests on the PC at start and 1 at end). Command: codelab/check.sh <new machine name>
 Earlier pass: PASS codelab: every command ran from a fresh clone; the crash reached the page as 'null_write.c line 5' (guest crashdesk-g37, 2 Dec 2026, under 1 minute after the build).
