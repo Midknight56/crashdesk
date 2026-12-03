@@ -110,7 +110,7 @@ def capture(work, take, qvm, vm):
     url = f"http://127.0.0.1:{(work / 'port').read_text()}/"
     executable = browser_path()
     start = recorded(take, "start", [
-        qvm, "sudo", vm, f"TERM=dumb sh -iv < {GUEST_DIR}/start.sh",
+        qvm, "sudo", vm, f"cd {GUEST_DIR} && sh show.sh < start.sh",
     ])
     if not re.search(r"^QNX\s+\S+\s+8\.0\b", start, re.M) or "mode=full" not in start or "queue_items=" not in start:
         raise ValueError("missing guest identity or service status in recording")
@@ -122,7 +122,7 @@ def capture(work, take, qvm, vm):
             page = browser.new_page(viewport={"width": 1440, "height": 900})
             index(page, url, [], take / "empty.png")
             first = recorded(take, "first", [
-                qvm, "sudo", vm, f"TERM=dumb sh -iv < {GUEST_DIR}/first.sh",
+                qvm, "sudo", vm, f"cd {GUEST_DIR} && sh show.sh < first.sh",
             ])
             if not re.search(r"^exit status 139\s*$", first, re.M):
                 raise ValueError("missing exit status in guest recording")

@@ -55,6 +55,7 @@ fi
 mkdir -p "$work/bin" "$work/symbols/sources"
 make -s OUT="$work/bin" "$work/bin/crashd" "$work/bin/null_write" "$work/bin/abort_call"
 qcc -Vgcc_ntox86_64 tests/firstchecks/C1/notify.c -o "$work/bin/notify"
+qcc -Vgcc_ntox86_64 film/with_log.c -o "$work/bin/with_log" -lslog2
 cp samples/crashers/{null_write,abort_call}.c "$work/symbols/sources/"
 python3 -m venv "$work/env"
 cp -R server "$work/server"
@@ -81,13 +82,26 @@ nohup ./crashd --device desk --queue $guest/queue --server http://10.0.2.2:$port
 waitfor /dev/crashdesk 15 || exit 1
 cat /dev/crashdesk
 EOF
+cat >"$work/show.sh" <<'EOF'
+# Print each command after the guest prompt, then run it in this shell.
+exec 2>&1
+prompt="$(hostname)# "
+command=
+while IFS= read -r line || [ -n "$line" ]; do
+    if [ -z "$command" ]; then printf '%s%s\n' "$prompt" "$line"; else printf '> %s\n' "$line"; fi
+    case $line in
+        *\\) command="$command${line%?}"; continue ;;
+    esac
+    eval "$command$line"
+    command=
+done
+EOF
 cat >"$work/first.sh" <<'EOF'
 cd /tmp/crashdesk-film
 ulimit -c unlimited
-./null_write &
+./with_log ./null_write &
 child=$!
-wait "$child"
-status=$?
+wait "$child"; status=$?
 echo "exit status $status"
 echo "$child" >last.pid
 test "$status" -eq 139
@@ -112,6 +126,10 @@ if ! "$qvm" up "$vm" >"$work/boot.log" 2>&1; then
     exit 1
 fi
 "$qvm" ssh "$vm" "mkdir -p $guest"
-"$qvm" put "$vm" "$work/bin/"{crashd,notify,null_write,abort_call} \
-    "$work/"{start,first,repeat}.sh "$guest"
+"$qvm" put "$vm" "$work/bin/"{crashd,notify,with_log,null_write,abort_call} \
+    "$work/"{show,start,first,repeat}.sh "$guest"
+# The capsule keeps stacks, not library code: push the device's own libraries so traces unwind through them.
+mkdir -p "$work/device-libs"
+"$qvm" get "$vm" /proc/boot/libc.so.6 "$work/device-libs/"
+"$work/env/bin/crashdesk" symbols push "$work/device-libs" --store "$work/symbols"
 "$work/env/bin/python" -u film/capture.py take "$work" "$take" "$qvm" "$vm"
