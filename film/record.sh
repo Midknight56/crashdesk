@@ -13,7 +13,7 @@ if [[ $mode == dry ]]; then
 fi
 [[ $mode == live ]]
 
-vm=l4-sol-a-1
+vm=${CRASHDESK_FILM_VM:-crashdesk-g31}
 qvm=$root/tools/qvm
 guest=/tmp/crashdesk-film
 work=$(mktemp -d /tmp/crashdesk-film.XXXXXXXX)
