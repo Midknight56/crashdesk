@@ -47,7 +47,7 @@ crashdesk serve
 | 50 crashes in 9 groups | `evidence/gate/gate-2026-12-02.md` (T3) |
 | Device to server, the receipt shows `null_write.c:5` | `evidence/packages/9-E/T4-main.txt` |
 | Two crashes at once give two reports | `evidence/packages/9-D2/simultaneous.txt` |
-| Reports kept through a reboot, a full disk and a one hour network cut | `evidence/packages/T5-rerun/T5-alone.txt` |
+| Reports kept through a reboot, a full disk and a one hour network cut (4 of 5 runs) | `evidence/packages/T5-rerun/` |
 | Continuous integration flags only new causes | `evidence/gate/gate-2026-12-02.md` (T6) |
 | The optional guess named the fault kind 9 of 9 times | `server/ai/test-after.txt` |
 
@@ -55,7 +55,7 @@ crashdesk serve
 
 - Tested on QNX 8.0 in QEMU on x86_64. The Arm build is not tested.
 - The crashes are our own sample programs with planted faults.
-- The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) passed in 2 of 3 runs. The cause of the red run is not yet known.
+- The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) passed 4 of 5 runs. One early run failed with no log kept, and the test now records the failing line.
 - QNX's dump service names cores by process name. Two crashes of the same program at the same moment need `dumper` started with `-I`. See [device setup](docs/DEVICE-SETUP.md).
 - Full mode can carry private bytes from the program's memory. Trace mode keeps only registers and addresses, and only listed processes are collected.
 - The page is served over plain HTTP on the local machine in our tests. A deployed server needs HTTPS.

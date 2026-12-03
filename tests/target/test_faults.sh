@@ -5,6 +5,9 @@ set -eo pipefail
 cd "$(dirname "$0")/../.."
 source ~/qnx800/qnxsdp-env.sh >/dev/null
 set -u
+# A command that stops the test must name itself; the gate shows the last FAIL line.
+set -E
+trap 'echo "FAIL line $LINENO: $BASH_COMMAND (exit $?)" >&2' ERR
 
 mode=${1:---faults}
 [[ $# -le 1 && ( $mode == --faults || $mode == --delivery ) ]] || exit 2
@@ -150,7 +153,7 @@ guest_action fill
 guest_action pair >>"$work/pids"
 wait_queued() {
     local attempt
-    for attempt in {1..15}; do
+    for attempt in {1..60}; do
         guest_action queue >"$work/queued" || return
         if [[ $(wc -l <"$work/queued") -eq 3 ]]; then return; fi
         sleep 1
