@@ -22,10 +22,13 @@ run() {
     guests >>"$out/run$i.guests"
     echo "rc=$rc minutes=$(( (SECONDS - start) / 60 ))" >>"$out/run$i.log"
 }
+# Start a run only while fewer than P runs of ours are going and, when LANE_GUESTS is set
+# (a pattern of machine names), fewer than P of those machines are up on the PC.
+mine() { [[ -n ${LANE_GUESTS:-} ]] || { echo 0; return; }; "$QVM" list 2>/dev/null | awk -v re="$LANE_GUESTS" '$2 == "active" && $1 ~ re' | wc -l; }
 for i in $(seq 1 "$n"); do
+    while (( $(jobs -rp | wc -l) > p )) || (( $(mine) >= p )); do sleep 30; done
     run "$i" &
-    while (( $(jobs -rp | wc -l) > p )); do wait -n || :; done
-    sleep 20
+    sleep 60
 done
 while (( $(jobs -rp | wc -l) > 1 )); do wait -n || :; done
 pass=0
