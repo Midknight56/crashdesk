@@ -1,6 +1,6 @@
 # Crash Desk
 
-Crash reports for QNX 8.0 devices in the field. When a process crashes, a small agent on the device packs the core, keeps it safe on disk until the server has it, and the server shows the thread, the source line and every other crash with the same cause.
+Crash reports for QNX 8.0 devices in the field. When a process crashes, a small agent on the device packs the core, keeps it safe on disk until the server has it, and the server shows the thread, the source line and every other crash with the same cause ([setup](BUILD.md)).
 
 ## Judging criteria at a glance
 
@@ -14,7 +14,7 @@ Crash reports for QNX 8.0 devices in the field. When a process crashes, a small 
 
 ## In short
 
-When a program on a QNX 8.0 device crashes, Crash Desk gets the core from the dump service, sends it home safely, and shows the engineer the line of code and every other crash with the same cause. In our test, one crash on the guest reached the server and showed `null_store` at `null_write.c:5`.
+When a program on a QNX 8.0 device crashes, Crash Desk gets the core from the dump service, sends it home safely, and shows the engineer the line of code and every other crash with the same cause. In our test, one crash on the guest reached the server and showed `null_store` at `null_write.c:5` ([setup](BUILD.md)).
 
 ## Run it
 
@@ -42,18 +42,18 @@ crashdesk serve
 
 | Claim | Where to look |
 | --- | --- |
-| Signal, thread count and fault address match the debugger on 9 cores | [evidence/gate/gate-2026-12-02.md](evidence/gate/gate-2026-12-02.md) (T1) |
-| 9 planted source lines found | [evidence/gate/gate-2026-12-02.md](evidence/gate/gate-2026-12-02.md) (T2) |
-| 50 crashes in 9 groups | [evidence/gate/gate-2026-12-02.md](evidence/gate/gate-2026-12-02.md) (T3) |
-| Device to server, the receipt shows `null_write.c:5` | [evidence/packages/9-E/T4-main.txt](evidence/packages/9-E/T4-main.txt) |
-| Two crashes at once give two reports | [evidence/packages/9-D2/simultaneous.txt](evidence/packages/9-D2/simultaneous.txt) |
-| Reports kept through a reboot, a full disk and a one hour network cut (4 of 5 runs) | [evidence/packages/T5-rerun/](evidence/packages/T5-rerun/) |
-| Continuous integration flags only new causes | [evidence/gate/gate-2026-12-02.md](evidence/gate/gate-2026-12-02.md) (T6) |
-| Optional guess, signal and fault address hidden: fault kind right 8/9; with full facts the checker rejected 1 wrong guess | [server/ai/test-live.txt](server/ai/test-live.txt) |
+| Signal, thread count and fault address match the debugger on 9 cores | [receipt](evidence/gate/gate-2026-12-02.md) (T1) |
+| 9 planted source lines found | [receipt](evidence/gate/gate-2026-12-02.md) (T2) |
+| 50 crashes in 9 groups | [receipt](evidence/gate/gate-2026-12-02.md) (T3) |
+| Device to server, the receipt shows `null_write.c:5` | [receipt](evidence/packages/9-E/T4-main.txt) |
+| Two crashes at once give two reports | [receipt](evidence/packages/9-D2/simultaneous.txt) |
+| Reports kept through a reboot, a full disk and a one hour network cut (4 of 5 runs) | [receipt](evidence/packages/T5-rerun/) |
+| Continuous integration flags only new causes | [receipt](evidence/gate/gate-2026-12-02.md) (T6) |
+| Optional guess, signal and fault address hidden: fault kind right 8/9; with full facts the checker rejected 1 wrong guess | [receipt](server/ai/test-live.txt) |
 
 ## Honest limits
 
-- Tested on QNX 8.0 in QEMU on x86_64. The Arm build is not tested.
+- Tested on QNX 8.0 in QEMU on x86_64. The Arm build is not tested ([setup](BUILD.md)).
 - The crashes are our own sample programs with planted faults.
 - The delivery test (no report lost or doubled through a reboot, a full disk and a one hour network cut) passed 4 of 5 runs. One early run failed with no log kept, and the test now records the failing line.
 - A crash inside a system library resolves to your own source line only after that library is pushed to the symbol store once per image. See [device setup](docs/DEVICE-SETUP.md).
@@ -61,7 +61,7 @@ crashdesk serve
 - Full mode can carry private bytes from the program's memory. Trace mode keeps only registers and addresses, and only listed processes are collected.
 - The page is served over plain HTTP on the local machine in our tests. A deployed server needs HTTPS.
 
-Sources: [pyelftools](https://github.com/eliben/pyelftools) · [Qwen3 4B Instruct 2507 model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)
+Sources: [pyelftools](https://github.com/eliben/pyelftools) · [Qwen3 4B Instruct 2507 model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) · [list](docs/research/sources.md)
 
 ## Licence
 

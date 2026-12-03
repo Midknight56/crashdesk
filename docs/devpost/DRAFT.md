@@ -15,7 +15,7 @@ Crash reports for QNX devices in the field: the core goes home safely and become
 
 ## In short
 
-When a program on a QNX 8.0 device crashes, Crash Desk gets the core from the dump service, sends it home safely, and shows the engineer the line of code and every other crash with the same cause.
+When a program on a QNX 8.0 device crashes, Crash Desk gets the core from the dump service, sends it home safely, and shows the engineer the line of code and every other crash with the same cause ([setup](../../BUILD.md)).
 
 ## What it does
 
