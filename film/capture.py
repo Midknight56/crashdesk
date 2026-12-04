@@ -170,6 +170,19 @@ def capture(work, take, qvm, vm):
             subprocess.run([qvm, "sudo", vm, f"sh {GUEST_DIR}/repeat.sh abort_call 134"],
                            check=True, stdout=subprocess.DEVNULL)
             index(page, url, [1, 3], take / "groups.png")
+            # One full size picture of the report desk for a look review (1920 by 1080).
+            wide = browser.new_page(viewport={"width": 1920, "height": 1080})
+            wide.goto(url, wait_until="load", timeout=10000)
+            wide.get_by_role("link", name=re.compile(r"null_store")).click()
+            wide.get_by_text("Source context").first.wait_for(state="visible", timeout=10000)
+            # Open the first receipt: the crash recorded with real log lines.
+            wide.get_by_text(re.compile(r"^Receipts \(")).click()
+            wide.locator(".receipts a").last.click()
+            wide.get_by_text("Log tail").first.wait_for(state="visible", timeout=10000)
+            if "seat heater request" not in wide.locator("body").inner_text():
+                raise ValueError("the first receipt lost its recorded log lines")
+            wide.screenshot(path=take / "look.png")
+            wide.close()
             copy_core(qvm, vm, work, "new")
             time_to_page(page, url, qvm, vm, take, 3)
         finally:

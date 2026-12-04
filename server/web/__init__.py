@@ -115,6 +115,20 @@ def ingest(body: bytes, key: str, database: Path) -> tuple[str, bool]:
     return _ingest(body, key, database, None)
 
 
+def _group_rows(connection):
+    """One row per crash group, newest group first, with its latest and first report."""
+    return connection.execute("""
+        SELECT latest.group_key, latest.report, summary.count, first.report AS first_report
+        FROM (
+            SELECT min(rowid) AS first_row, max(rowid) AS last_row, count(*) AS count
+            FROM web_receipts GROUP BY group_key
+        ) AS summary
+        JOIN web_receipts AS latest ON latest.rowid = summary.last_row
+        JOIN web_receipts AS first ON first.rowid = summary.first_row
+        ORDER BY summary.first_row DESC
+    """).fetchall()
+
+
 def _handler(database, store):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
@@ -199,17 +213,7 @@ def _handler(database, store):
 
         def render(self, connection, kind, key, query):
             if not kind and not key:
-                rows = connection.execute("""
-                    SELECT latest.group_key, latest.report, summary.count, first.report AS first_report
-                    FROM (
-                        SELECT min(rowid) AS first_row, max(rowid) AS last_row, count(*) AS count
-                        FROM web_receipts GROUP BY group_key
-                    ) AS summary
-                    JOIN web_receipts AS latest ON latest.rowid = summary.last_row
-                    JOIN web_receipts AS first ON first.rowid = summary.first_row
-                    ORDER BY summary.first_row DESC
-                """)
-                return page.index(rows, store)
+                return page.index(_group_rows(connection), store)
             if kind == "receipts":
                 row = connection.execute(
                     "SELECT id, group_key, report FROM web_receipts WHERE id = ?", (key,)
@@ -233,7 +237,8 @@ def _handler(database, store):
                         first = connection.execute(
                             "SELECT report FROM web_receipts WHERE id = ?", (entries[-1]["id"],)
                         ).fetchone()
-                        return page.report(entries, row, first["report"], key, store)
+                        return page.report(entries, row, first["report"], key, store,
+                                           _group_rows(connection))
             return None
 
     return Handler

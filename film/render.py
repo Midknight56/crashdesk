@@ -11,9 +11,11 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 SIZE = (1440, 900)
 FPS = 8
-BACKGROUND = "#101927"
-TEXT = "#edf4ff"
-ACCENT = "#83dbdc"
+# The QNX terminal stays black with light text, like a real QNX screen. The red strip is the crash red.
+BACKGROUND = "#000000"
+TEXT = "#f2f2f2"
+ACCENT = "#d7263d"
+PAGE = "#fbfbfa"
 CONTROL = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\a]*(?:\a|\x1b\\))")
 
 
@@ -25,7 +27,7 @@ def font(family, size):
 def picture(path):
     with Image.open(path) as source:
         image = ImageOps.contain(source.convert("RGB"), SIZE, Image.Resampling.LANCZOS)
-    output = Image.new("RGB", SIZE, "#e8edf4")
+    output = Image.new("RGB", SIZE, PAGE)
     output.paste(image, ((SIZE[0] - image.width) // 2, (SIZE[1] - image.height) // 2))
     return output
 
